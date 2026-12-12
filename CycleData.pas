@@ -1,22 +1,35 @@
 {
-Cette unité stocke les paramètres du cycle et sa progression (session, phase, état).
+    Cette unité stocke les paramètres du cycle et sa progression (session, phase, état).
 }
 unit CycleData;
 
 interface 
     type 
-        {Le type de cycle.
-            CUSTOM : les durées sont choisies par l'utilisateur.
-            POMODORO : le cycle Pomodoro classique. L'unité ne définit pas elle-même de valeurs par défaut, l'appelant doit les passer à initialiseCycle. }
-        TMode = (CUSTOM, POMODORO, NONE_MODE);
+        { Le mode d'un cycle. }
+        TMode = (
+            CUSTOM, //< Les durées sont choisies par l'utilisateur.
+            POMODORO, //< Le cycle Pomodoro classique.
+            NONE_MODE //< Valeur par défaut.
+        );
 
-        {La phase de la session dans laquelle se trouve actuellement l'utilisateur. (Avec LONG_BREAK toutes les N sessions de concentration)}
-        TPhaseSession = (FOCUS, SHORT_BREAK, LONG_BREAK, NONE_PHASESESSION);
+        { La phase de la session dans laquelle se trouve actuellement l'utilisateur. }
+        TPhaseSession = (
+            FOCUS, //< Phase de concentration.
+            SHORT_BREAK, //< Pause courte.
+            LONG_BREAK, //< Pause longue.
+            NONE_PHASESESSION //< Valeur par défaut.
+        );
 
-        {L'état du cycle dans lequel se trouve actuellement l'utilisateur.}
-        TState = (NOT_STARTED, IN_PROGRESS, FINISHED, ABANDONED, NONE_STATE);
+        { L'état du cycle dans lequel se trouve actuellement l'utilisateur. }
+        TState = (
+            NOT_STARTED, //< Le cycle n'a pas encore été démarré.
+            IN_PROGRESS, //< Le cycle est en cours.
+            FINISHED, //< Le cycle a été terminé.
+            ABANDONED, //< Le cycle a été abandonné.
+            NONE_STATE //< Valeur par défaut.
+        );
 
-        {Description complète d'un cycle.}
+        { Description complète d'un cycle. }
         TCycle = Record
             mode: TMode;
             focusDuration, shortBreakDuration, longBreakDuration,
@@ -25,7 +38,7 @@ interface
             state: TState;
         end;
 
-    {Crée un nouveau cycle, prêt à être démarré.
+    { Crée un nouveau cycle, prêt à être démarré.
     Le cycle commence à l'état NOT_STARTED, à la session 0 et à la phase FOCUS.
     @param mode                       Le mode du cycle (CUSTOM ou POMODORO).
     @param focusDuration              Durée d'une phase de concentration (doit être > 0 pour pouvoir démarrer le cycle).
@@ -75,10 +88,6 @@ interface
 Le numéro de session est conservé, pour savoir combien de sessions ont été terminées avant l'abandon.
 @param cycle Le cycle à abandonner (modifié). }
     procedure abandonCycle(var cycle: Tcycle);
-
-
-
-
 
 implementation 
 
