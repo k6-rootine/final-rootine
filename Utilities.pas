@@ -65,7 +65,7 @@ function waitKeyUntil(deadline: Int64; countdownRow: LongInt; var key: Char): Bo
     @param deadline La fin de l'attente, en millisecondes, ou 0 s'il n'y a pas de limite de temps
     @param countdownRow La ligne de la fenêtre courante où le temps restant est affiché
     @param key La touche pressée, ou KEY_SPECIAL si c'est une touche spéciale
-    @param code Le second code d'une touche spéciale (#75 flèche gauche, #77 flèche droite), sinon #0
+    @param code Le second code d'une touche spéciale
     @returns(Vrai si une touche a été pressée. Faux si le temps est écoulé)
 }
 function waitKeyCodeUntil(deadline: Int64; countdownRow: LongInt; var key, code: Char): Boolean;
@@ -104,8 +104,6 @@ function readIntegerAt(prompt: String; minValue, maxValue, column: LongInt): Lon
 
 {
     @abstract(Restreint l'affichage à une zone rectangulaire du cadre)
-    Les coordonnées sont celles du cadre : (1, 1) est son coin supérieur gauche. Les coins donnés font partie de la zone. Le curseur est placé en haut à gauche de la zone.
-    Chaque appel doit être suivi d'un appel à leaveArea quand on a fini d'écrire dans la zone.
     @param x1 La colonne du coin supérieur gauche de la zone
     @param y1 La ligne du coin supérieur gauche de la zone
     @param x2 La colonne du coin inférieur droit de la zone
