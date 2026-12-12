@@ -518,8 +518,13 @@ end;
 procedure displayProfile(user: TUser);
 const
     BOX_WIDTH = 40; { width of the box, borders included }
+    STATS_WIDTH = 54; { width of the statistics area, borders included } 
+    GAP_WIDTH = 6; { width of the gap between the box and the statistics area }
+    BOX_X = (BORDER_WIDTH - 2 - BOX_WIDTH - STATS_WIDTH - GAP_WIDTH) div 2; { starting column of the box }
+    STATS_X = BOX_X + BOX_WIDTH + GAP_WIDTH; { starting column of the statistics area }
+    MSG_WIDTH = length('Appuyez sur une touche pour revenir...'); { width of the message at the bottom }
 var
-    i, totalTrees, left: LongInt;
+    i, totalTrees: LongInt;
     joinDate: TDate;
     forest: TForest;
     nickname, description: String;
@@ -543,75 +548,78 @@ begin
 
     description := getUserDescription(user);
 
-    { calculate the starting column to have the texts centered }
-    left := (BORDER_WIDTH - 2 - BOX_WIDTH - 54) div 2;
-
-    enterArea(2, CONTENT_ROW, BORDER_WIDTH - 1, BORDER_HEIGHT - 2);
+    { enter the area where the box will be drawn }
+    enterArea(BOX_X, CONTENT_ROW + 1, BORDER_WIDTH - 1, CONTENT_ROW + 13);
 
     { box frame }
-    GoToXY(left + 1, 2);
     write('+', StringOfChar('-', BOX_WIDTH - 2), '+');
-    GoToXY(left + 1, 13);
+    GoToXY(1, 12);
     write('+', StringOfChar('-', BOX_WIDTH - 2), '+');
-    for i := 3 to 12 do
+    for i := 2 to 11 do
     begin
-        GoToXY(left + 1, i);
+        GoToXY(1, i);
         write('|');
-        GoToXY(left + BOX_WIDTH, i);
+        GoToXY(BOX_WIDTH, i);
         write('|');
     end;
 
-    GoToXY(left + 3, 3);
+    GoToXY(3, 3);
     write('+', StringOfChar('-', 12), '+');
-    GoToXY(left + 3, 12);
+    GoToXY(3, 12);
     write('+', StringOfChar('-', 12), '+');
     for i := 4 to 11 do
     begin
-        GoToXY(left + 3, i);
+        GoToXY(3, i);
         write('|');
-        GoToXY(left + 16, i);
+        GoToXY(16, i);
         write('|');
     end;
 
     { little portrait }
-    GoToXY(left + 4, 5);
+    GoToXY(4, 5);
     write('    .--.    ');
-    GoToXY(left + 4, 6);
+    GoToXY(4, 6);
     write('   (    )   ');
-    GoToXY(left + 4, 7);
+    GoToXY(4, 7);
     write('    ''--''    ');
-    GoToXY(left + 4, 8);
+    GoToXY(4, 8);
     write('  .------.  ');
-    GoToXY(left + 4, 9);
+    GoToXY(4, 9);
     write(' /        \ ');
 
     { writing the information }
-    GoToXY(left + 20, 5);
+    GoToXY(20, 5);
     TextColor(crt.Yellow);
     write(nickname);
     TextColor(DEFAULT_COLOR);
-    GoToXY(left + 20, 7);
+    GoToXY(20, 7);
     write(getName(user));
-    GoToXY(left + 20, 8);
+    GoToXY(20, 8);
     write(format('%.2d/%.2d/%4d', [getDay(joinDate), getMonth(joinDate), getYear(joinDate)]));
-    GoToXY(left + 20, 10);
+    GoToXY(20, 10);
     write(copy(description, 1, 19)); { we only display the first 19 characters of the description on the first line, the rest is cut off and shown on the second line }
-    GoToXY(left + 20, 11);
+    GoToXY(20, 11);
     write(copy(description, 20, 19));
 
+    leaveArea();
+
     { statistics }
-    GoToXY(left + BOX_WIDTH + 7, 5);
+    enterArea(STATS_X, CONTENT_ROW + 4, BORDER_WIDTH - 1, CONTENT_ROW + 9);
+
+    GoToXY(1, 2);
     write('Nombre de cycles completes : ', getNbCyclesDone(user));
-    GoToXY(left + BOX_WIDTH + 7, 6);
+    GoToXY(1, 3);
     write('Nombre de sessions completees : ', getNbSessionsDone(user));
-    GoToXY(left + BOX_WIDTH + 7, 7);
+    GoToXY(1, 4);
     write('Temps total de concentration : ', format('%.2d:%.2d:%.2d', [getTotalFocusTime(user) div 3600, getTotalFocusTime(user) div 60 mod 60, getTotalFocusTime(user) mod 60]));
-    GoToXY(left + BOX_WIDTH + 7, 8);
+    GoToXY(1, 5);
     write('Nombre d''especes differentes ayant pousse : ', getNbSpecies(forest));
-    GoToXY(left + BOX_WIDTH + 7, 9);
+    GoToXY(1, 6);
     write('Nombre total d''arbres ayant pousse : ', totalTrees);
 
-    GoToXY((BORDER_WIDTH - 2 - length('Appuyez sur une touche pour revenir...')) div 2 + 1, 16); { center the message horizontally }
+    leaveArea();
+
+    GoToXY((BORDER_WIDTH - 2 - MSG_WIDTH) div 2 + 1, 16); { center the message horizontally }
     write('Appuyez sur une touche pour revenir...');
 
     leaveArea();
