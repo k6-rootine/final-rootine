@@ -92,6 +92,17 @@ function readIntegerUntil(prompt: String; minValue, maxValue: LongInt; deadline:
 function readInteger(prompt: String; minValue, maxValue: LongInt): LongInt;
 
 {
+    @abstract(Lit un nombre entier compris dans un intervalle, à partir d'une colonne donnée de la ligne courante)
+    Le message d'erreur est écrit sur la ligne située sous la saisie.
+    @param prompt Le message affiché devant la saisie
+    @param minValue La plus petite valeur acceptée
+    @param maxValue La plus grande valeur acceptée
+    @param column La colonne où commence le message (1 = début de la ligne)
+    @returns(Le nombre saisi)
+}
+function readIntegerAt(prompt: String; minValue, maxValue, column: LongInt): LongInt;
+
+{
     @abstract(Restreint l'affichage à une zone rectangulaire du cadre)
     Les coordonnées sont celles du cadre : (1, 1) est son coin supérieur gauche. Les coins donnés font partie de la zone. Le curseur est placé en haut à gauche de la zone.
     Chaque appel doit être suivi d'un appel à leaveArea quand on a fini d'écrire dans la zone.
@@ -476,6 +487,32 @@ var
     timedOut: Boolean;
 begin
     readInteger := readIntegerUntil(prompt, minValue, maxValue, 0, 1, timedOut);
+end;
+
+function readIntegerAt(prompt: String; minValue, maxValue, column: LongInt): LongInt;
+var
+    input: String;
+    value, code, row: LongInt;
+    isValid: Boolean;
+begin
+    value := minValue;
+    row := WhereY;
+    repeat
+        { the input is erased with spaces and not with clreol, to keep what is written further on the line }
+        GoToXY(column, row);
+        write(prompt, StringOfChar(' ', 10));
+        GoToXY(column + length(prompt), row);
+        readln(input);
+
+        val(input, value, code);
+        isValid := (code = 0) and (value >= minValue) and (value <= maxValue);
+
+        GoToXY(1, row + 1);
+        clreol;
+        if not isValid then
+            write('Valeur invalide : entrez un entier entre ', minValue, ' et ', maxValue, '.');
+    until isValid;
+    readIntegerAt := value;
 end;
 
 procedure writeWrapped(text: String; width: LongInt);

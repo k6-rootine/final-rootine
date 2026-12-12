@@ -125,9 +125,8 @@ begin
         begin
             displayCustomConfiguration(focusDuration, shortBreakDuration, longBreakDuration, nbSessionsBeforeLongBreak, confirmed);
 
-            { durations are entered in minutes and stored in seconds }
             if confirmed then
-                cycle := initialiseCycle(CUSTOM, focusDuration * 60, shortBreakDuration * 60, longBreakDuration * 60, nbSessionsBeforeLongBreak);
+                cycle := initialiseCycle(CUSTOM, focusDuration, shortBreakDuration, longBreakDuration, nbSessionsBeforeLongBreak);
         end;
     until confirmed or (mode = NONE_MODE);
 

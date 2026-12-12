@@ -135,9 +135,9 @@ procedure displayCycleModeMenu(var mode: TMode);
 
 {
     @abstract(Demande les paramètres d'un cycle personnalisé puis les fait confirmer)
-    @param focusDuration La durée d'une session de concentration, en minutes
-    @param shortBreakDuration La durée d'une pause courte, en minutes
-    @param longBreakDuration La durée d'une pause longue, en minutes
+    @param focusDuration La durée d'une session de concentration, en secondes
+    @param shortBreakDuration La durée d'une pause courte, en secondes
+    @param longBreakDuration La durée d'une pause longue, en secondes
     @param nbSessionsBeforeLongBreak Le nombre de sessions de concentration avant une pause longue
     @param confirmed Vrai si l'utilisateur a confirmé. Faux s'il a annulé et les valeurs renvoyées ne doivent alors pas être utilisées
 }
@@ -271,6 +271,10 @@ const
     LIST_X = 30; //< Colonne de gauche des listes, de la connexion et du profil 
     FORM_X = 15; //< Colonne de gauche du formulaire d'inscription 
     DEFAULT_COLOR = crt.White; //< Couleur par défaut du programme 
+    LEFT_ARROW = #77; //< Code de la touche flèche gauche
+    RIGHT_ARROW = #75; //< Code de la touche flèche droite
+    KEY_ENTER = #13; //< Code de la touche Entrée
+    KEY_ESC = #27; //< Code de la touche Échap
 
 implementation
 
@@ -742,15 +746,55 @@ begin
     until (mode in [POMODORO, CUSTOM]) or isReturn;
 end;
 
+{ durations are given in seconds }
 procedure printConfiguration(focus, shortBreak, longBreak, nbSessions: LongInt);
 begin
-    writeln('Duree de concentration : ', focus, ' minutes');
+    writeln('Duree de concentration : ', focus div 60, ' m ', focus mod 60, ' s');
     writeln;
-    writeln('Duree de pause courte : ', shortBreak, ' minutes');
+    writeln('Duree de pause courte : ', shortBreak div 60, ' m ', shortBreak mod 60, ' s');
     writeln;
-    writeln('Duree de pause longue : ', longBreak, ' minutes');
+    writeln('Duree de pause longue : ', longBreak div 60, ' m ', longBreak mod 60, ' s');
     writeln;
     writeln('Sessions avant une pause longue : ', nbSessions);
+end;
+
+function readDuration(title: String; maxMinutes: LongInt): LongInt;
+const
+    SECONDS_COLUMN = 21;
+var
+    minutes, seconds, row: LongInt;
+begin
+    row := WhereY;
+    write(title, ' (max ', maxMinutes, ' minutes)');
+    repeat
+        { both labels are shown at once, the cursor then goes to the minutes and to the seconds }
+        GoToXY(1, row + 1);
+        write('minutes : ');
+        GoToXY(SECONDS_COLUMN, row + 1);
+        write('secondes : ');
+
+        GoToXY(1, row + 1);
+        minutes := readIntegerAt('minutes : ', 0, maxMinutes, 1);
+
+        GoToXY(SECONDS_COLUMN, row + 1);
+        { the maximum is exactly maxMinutes minutes, so the seconds are not asked and set to 0 }
+        if minutes = maxMinutes then
+        begin
+            seconds := 0;
+            write('secondes : 0');
+        end
+        else
+            seconds := readIntegerAt('secondes : ', 0, 59, SECONDS_COLUMN);
+
+        if (minutes = 0) and (seconds = 0) then
+        begin
+            GoToXY(1, row + 2);
+            clreol;
+            write('Duree invalide : elle doit etre d''au moins 1 seconde.');
+        end;
+    until (minutes > 0) or (seconds > 0);
+
+    readDuration := minutes * 60 + seconds;
 end;
 
 procedure displayCustomConfiguration(var focusDuration, shortBreakDuration, longBreakDuration, nbSessionsBeforeLongBreak: LongInt; var confirmed: Boolean);
@@ -762,19 +806,19 @@ var
     heading: String;
 begin
     repeat
-        { form: one field every two rows, the row below each field is used by readInteger for its error message }
+        { form: each duration uses 3 rows (title, minutes and seconds, error message) followed by an empty row }
         heading := 'Mode personnalise : entrez vos parametres';
         renderScreenHeader(heading);
 
         enterArea((BORDER_WIDTH - length('Sessions avant une pause longue (1-99) : ')) div 2 + 1, CONTENT_ROW, BORDER_WIDTH - 2, BORDER_HEIGHT - 2);
 
         GoToXY(1, 1);
-        focusDuration := readInteger(format('Duree de concentration (1-%d minutes) : ', [MAX_MINUTES]), 1, MAX_MINUTES);
-        GoToXY(1, 3);
-        shortBreakDuration := readInteger(format('Duree de pause courte (1-%d minutes) : ', [MAX_MINUTES]), 1, MAX_MINUTES);
+        focusDuration := readDuration('Duree de concentration', MAX_MINUTES);
         GoToXY(1, 5);
-        longBreakDuration := readInteger(format('Duree de pause longue (1-%d minutes) : ', [MAX_MINUTES]), 1, MAX_MINUTES);
-        GoToXY(1, 7);
+        shortBreakDuration := readDuration('Duree de pause courte', MAX_MINUTES);
+        GoToXY(1, 9);
+        longBreakDuration := readDuration('Duree de pause longue', MAX_MINUTES);
+        GoToXY(1, 13);
         nbSessionsBeforeLongBreak := readInteger(format('Sessions avant une pause longue (1-%d) : ', [MAX_NB_SESSIONS]), 1, MAX_NB_SESSIONS);
 
         leaveArea();
@@ -813,7 +857,8 @@ begin
 
     enterArea((BORDER_WIDTH - length('Sessions avant une pause longue : 99')) div 2 + 1, CONTENT_ROW, BORDER_WIDTH - 2, BORDER_HEIGHT - 2);
 
-    printConfiguration(focusDuration, shortBreakDuration, longBreakDuration, nbSessionsBeforeLongBreak);
+    { the durations of the pomodoro are in minutes }
+    printConfiguration(focusDuration * 60, shortBreakDuration * 60, longBreakDuration * 60, nbSessionsBeforeLongBreak);
     writeln;
     writeln('[1]   Confirmer et demarrer');
     writeln;
@@ -830,12 +875,11 @@ end;
 
 procedure displayTreeList(species: TStringArray; var choice: LongInt; deadline: Int64; var timedOut: Boolean);
 const
-    AREA_WIDTH = BORDER_WIDTH - 2; { width of the area used to center the text }
-    NAME_ROW = 1;
+    NAME_ROW = 1; { rows are relative to CONTENT_ROW }
     HELP_ROW = 3;
-    COUNTDOWN_ROW = 5;
+    COUNTDOWN_ROW = 14;
 var
-    i, nbSpecies: LongInt;
+    i, nbSpecies, x: LongInt;
     heading, line, help: String;
     key, code: Char;
     done: Boolean;
@@ -846,11 +890,11 @@ begin
 
     renderScreenHeader(heading);
 
-    { the area spans the whole frame width so the text is centered like the heading }
-    enterArea(2, CONTENT_ROW, BORDER_WIDTH - 1, BORDER_HEIGHT - 2);
-
-    GoToXY((AREA_WIDTH - length(help)) div 2 + 1, HELP_ROW);
+    { the area is as wide as the text and centered in the frame }
+    x := (BORDER_WIDTH - length(help)) div 2 + 1;
+    enterArea(x, CONTENT_ROW + HELP_ROW - 1, x + length(help) - 1, CONTENT_ROW + HELP_ROW - 1);
     write(help);
+    leaveArea();
 
     i := 0; { index in species, starts at 0 }
     done := False;
@@ -860,30 +904,38 @@ begin
     repeat
         { display the current species in the center, between arrows }
         line := '<   ' + species[i] + '   >';
-        GoToXY(1, NAME_ROW);
+
+        { the row is erased first, so that a shorter name does not leave characters of the previous one }
+        enterArea(2, CONTENT_ROW + NAME_ROW - 1, BORDER_WIDTH - 1, CONTENT_ROW + NAME_ROW - 1);
         clreol;
-        GoToXY((AREA_WIDTH - length(line)) div 2 + 1, NAME_ROW);
+        leaveArea();
+        
+        x := (BORDER_WIDTH - length(line)) div 2 + 1;
+        enterArea(x, CONTENT_ROW + NAME_ROW - 1, x + length(line) - 1, CONTENT_ROW + NAME_ROW - 1);
         write(line);
+        leaveArea();
+
+        { same area and same row as the countdown of displayTreeChoice, so it is at the same position }
+        enterArea((BORDER_WIDTH - length('[0]   Retour / Choisir un autre arbre')) div 2 + 1, CONTENT_ROW, BORDER_WIDTH - 2, BORDER_HEIGHT - 2);
 
         if not waitKeyCodeUntil(deadline, COUNTDOWN_ROW, key, code) then
             timedOut := True { time is up }
         else if key = KEY_SPECIAL then
         begin
-            if code = #77 then { right arrow }
+            if code = RIGHT_ARROW then
                 i := (i + 1) mod nbSpecies
-            else if code = #75 then { left arrow }
+            else if code = LEFT_ARROW then
                 i := (i - 1 + nbSpecies) mod nbSpecies;
         end
-        else if key = #13 then { enter }
+        else if key = KEY_ENTER then
         begin
             choice := i + 1; { the caller expects a number from 1 to nbSpecies }
             done := True;
         end
-        else if key = #27 then { escape }
+        else if key = KEY_ESC then
             done := True; { choice stays 0 = return }
+        leaveArea();
     until done or timedOut;
-
-    leaveArea();
 end;
 
 procedure displayTreeChoice(speciesName: String; var action: TTreeChoice; deadline: Int64; var timedOut: Boolean);
