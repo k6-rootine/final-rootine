@@ -378,22 +378,28 @@ begin
 end;
 
 procedure displayMainMenu(var choice: TMainMenuChoice; user: TUser);
+const
+    MSG_WIDTH = length('[1]   Demarrer une session de travail');
 var 
     welcomeMessage: String;
     key: Char;
 begin 
-    { center the welcome message horizontally }
+    { if the user has a first name, use it in the welcome message. 
+        otherwise, use the username }
     if getName(user) = '' then
         welcomeMessage := 'Salut, ' + getUsername(user) + ' ! Pret a commencer une session de travail ?'
     else
         welcomeMessage := 'Salut, ' + getName(user) + ' ! Pret a commencer une session de travail ?';
+
+    { center the welcome message horizontally }
     GoToXY((BORDER_WIDTH - length(welcomeMessage)) div 2, HEADING_ROW);
     writeln(welcomeMessage);
     writeln;
 
-    { menu }
-    enterArea((BORDER_WIDTH - length('[1]   Demarrer une session de travail')) div 2 + 1, CONTENT_ROW, BORDER_WIDTH - 2, BORDER_HEIGHT - 2);
+    { center the options area horizontally }
+    enterArea((BORDER_WIDTH - MSG_WIDTH) div 2 + 1, CONTENT_ROW, BORDER_WIDTH - 2, BORDER_HEIGHT - 2);
 
+    { menu }
     writeln('Veuillez choisir une option :');
     writeln;
     writeln('[1]   Demarrer une session de travail');
@@ -427,8 +433,10 @@ begin
 end;
 
 procedure displayLogin(var username: String);
+const
+    MSG_WIDTH = length('Veuillez entrer votre nom d''utilisateur : ');
 begin 
-    enterArea((BORDER_WIDTH - length('Veuillez entrer votre nom d''utilisateur : ')) div 3, CONTENT_ROW, BORDER_WIDTH - 2, BORDER_HEIGHT - 2);
+    enterArea((BORDER_WIDTH - MSG_WIDTH) div 3, CONTENT_ROW, BORDER_WIDTH - 2, BORDER_HEIGHT - 2);
 
     { enter username. if doesn't exist, ask again. }
     repeat
