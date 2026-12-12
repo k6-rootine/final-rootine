@@ -136,20 +136,38 @@ end;
 
 function getAvailableSpecies(): TStringArray;
 var
-    f: Text;
-    line: String;
+    treename, tmp: String;
+    sr: TSearchRec;
     tab: TStringArray;
+    i, j: LongInt;
 begin
-    assign(f, PATH_DATA + 'species.txt');
-    reset(f);
-    setlength(tab, 0);
-    while not eof(f) do
+    setLength(tab, 0);
+
+    { read tree file names, skipping folders and hidden files }
+    if FindFirst(PATH_TREE + '*' + FILE_EXT_TREE, faAnyFile, sr) = 0 then
     begin
-        readln(f, line);
-        setlength(tab, length(tab) + 1);
-        tab[length(tab) - 1] := line;
+        repeat
+            if ((sr.Attr and faDirectory) = 0) and (sr.name[1] <> '.') then
+            begin
+                treename := ChangeFileExt(sr.name, ''); // remove the extension
+                setLength(tab, Length(tab) + 1);
+                tab[Length(tab) - 1] := treename;
+            end;
+        until FindNext(sr) <> 0;
+        FindClose(sr);
+
+        { sort the array alphabetically using exchange sort (O(n^2)) }
+        for i := 0 to Length(tab) - 2 do
+        begin
+            for j := i + 1 to Length(tab) - 1 do
+                if tab[i] > tab[j] then
+                begin
+                    tmp := tab[i];
+                    tab[i] := tab[j];
+                    tab[j] := tmp;
+                end;
+        end;
     end;
-    close(f);
     getAvailableSpecies := tab;
 end;
 
