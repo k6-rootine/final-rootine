@@ -1,5 +1,5 @@
 { 
-Cette unité gère tout ce qui est relatif aux minuteurs : la création, la mise en pause, la reprise et l'avancement.
+    Cette unité gère tout ce qui est relatif aux minuteurs : la création, la mise en pause, la reprise et l'avancement.
 }
 unit TimerManager;
 
@@ -122,10 +122,12 @@ implementation
 
     procedure tick(var timer: TTimer; step: LongInt);
     begin 
-        if not timer.isPaused and not isFinished(timer) and (step > 0) and (step <= (timer.duration - timer.elapsedTime)) then
-            timer.elapsedTime := timer.elapsedTime + step
-        else if not timer.isPaused and not isFinished(timer) and (step > 0) and (step > (timer.duration - timer.elapsedTime)) then
-            timer.elapsedTime := timer.duration;
+        if not timer.isPaused and not isFinished(timer) and (step > 0) then 
+        begin
+            timer.elapsedTime := timer.elapsedTime + step;
+            if timer.elapsedTime > timer.duration then
+                timer.elapsedTime := timer.duration;
+        end;
     end;
 
     procedure pauseTimer(var timer: TTimer);

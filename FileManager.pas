@@ -61,10 +61,8 @@ function loadTree(speciesName: string): TTree;
 function getAvailableSpecies(): TStringArray;
 
 { 
-
     @abstract(Compte les espèces présentes dans la liste)
     @returns(Un entier représentant le nombre d'espèces présentes dans la liste.)
-
 }
 function getNbAvailableSpecies(availableSpecies: TStringArray): LongInt;
 
@@ -76,7 +74,6 @@ begin
     ForceDirectories(PATH_USER);
     ForceDirectories(PATH_TREE);
 end;
-
 
 function userExists(username: string): Boolean;
 begin
