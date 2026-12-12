@@ -15,62 +15,45 @@ uses
 type
     { Le choix de l'utilisateur dans le menu de démarrage. }
     TStartChoice = (
-        { Importer un profil existant. }
-        IMPORT, 
-        { Créer un nouveau profil. }
-        REGISTER, 
-        { Quitter le programme. }
-        QUIT_START, 
-        { Aucun choix. }
-        NONE_START);
+        IMPORT, //> Importer un profil existant.
+        REGISTER, //> Créer un nouveau profil.
+        QUIT_START, //> Quitter le programme.
+        NONE_START //> Aucun choix.
+    );
 
     { Le choix de l'utilisateur dans le menu principal. }    
     TMainMenuChoice = (
-        { Voir le profil et les statistiques. }
-        VIEW_PROFILE, 
-        { Voir la forêt. }
-        VIEW_FOREST, 
-        { Se déconnecter et revenir au menu de démarrage. }
-        LOGOUT, 
-        { Démarrer une session de travail. }
-        START, 
-        { Quitter le programme. }
-        QUIT_MAINMENU, 
-        { Aucun choix. }
-        NONE_MAINMENU);
+        VIEW_PROFILE, //> Voir le profil et les statistiques.
+        VIEW_FOREST, //> Voir la forêt.
+        LOGOUT, //> Se déconnecter et revenir au menu de démarrage.
+        START, //> Démarrer une session de travail.
+        QUIT_MAINMENU, //> Quitter le programme.
+        NONE_MAINMENU //> Aucun choix.
+    );
 
     { Le choix de l'utilisateur après avoir sélectionné une espèce d'arbre }    
     TTreeChoice = (
-        { Utiliser cet arbre. }
-        CONFIRM_TREE, 
-        { Voir un aperçu de l'arbre entièrement poussé. }
-        PREVIEW_TREE, 
-        { Revenir à la liste des espèces ou revenir à l'écran de session quand le temps de la pause est écoulé. }
-        CANCEL_TREE, 
-        { Aucun choix. }
-        NONE_TREECHOICE);
+        CONFIRM_TREE, //> Utiliser cet arbre.
+        PREVIEW_TREE, //> Voir un aperçu de l'arbre entièrement poussé.
+        CANCEL_TREE, //> Revenir à la liste des espèces ou revenir à l'écran de session quand le temps de la pause est écoulé.
+        NONE_TREECHOICE //> Aucun choix.
+    );
 
     { Une action de l'utilisateur sur l'écran de session }
     TSessionAction = (
-        { Mettre en pause ou reprendre le minuteur. }
-        TOGGLE_PAUSE, 
-        { Quitter la session. }
-        QUIT_SESSION, 
-        { Changer d'arbre (uniquement pendant une pause). }
-        CHANGE_TREE, 
-        { Passer à la session suivante (uniquement pendant une pause). }
-        SKIP_PHASE, 
-        { Aucune action. }
-        NONE_SESSIONACTION);
+        TOGGLE_PAUSE, //> Mettre en pause ou reprendre le minuteur.
+        QUIT_SESSION, //> Quitter la session.
+        CHANGE_TREE, //> Changer d'arbre (uniquement pendant une pause).
+        SKIP_PHASE, //> Passer à la session suivante (uniquement pendant une pause). 
+        NONE_SESSIONACTION //> Aucune action.
+    );
 
     { La réponse de l'utilisateur à la confirmation pour quitter la session. }    
     TQuitAnswer = (
-        { Quitter. L'arbre en cours meurt. }
-        QUIT_YES, 
-        { Continuer la session. }
-        QUIT_NO, 
-        { Pas encore de réponse. }
-        QUIT_PENDING);
+        QUIT_YES, //> Quitter. L'arbre en cours meurt. 
+        QUIT_NO, //> Continuer la session.
+        QUIT_PENDING //> Pas encore de réponse. 
+    );
 
 { 
     @abstract(Affiche le menu de démarrage)
@@ -88,8 +71,7 @@ procedure displayMainMenu(var choice: TMainMenuChoice; user: TUser);
 {
     @abstract(Demande le nom d'utilisateur pour importer le profil)
     Le nom saisi est converti automatiquement en minuscules. 
-    Si l'utilisateur n'existe pas, un message d'erreur s'affiche et le nom est redemandé, 
-        jusqu'à ce qu'il existe ou qu'une entrée vide soit validée.
+    Si l'utilisateur n'existe pas, un message d'erreur s'affiche et le nom est redemandé, jusqu'à ce qu'il existe ou qu'une entrée vide soit validée.
     @param username Le nom d'utilisateur d'un compte existant, ou une chaîne vide si l'utilisateur a annulé
 }
 procedure displayLogin(var username: String);
@@ -97,8 +79,7 @@ procedure displayLogin(var username: String);
 {
     @abstract(Demande les informations d'un nouveau compte)
     Il y a des conditions imposées sur les informations. @br
-    Si l'utilisateur ne les suit pas, des messages d'erreur s'affichent et 
-        l'information est redemandée, jusqu'à ce que les entrées soient validées. @br
+    Si l'utilisateur ne les suit pas, des messages d'erreur s'affichent et l'information est redemandée, jusqu'à ce que les entrées soient validées. @br
     Le nom d'utilisateur est converti automatiquement en minuscules. 
     @param firstname Le prénom saisi, peut être vide
     @param username Le nom d'utilisateur saisi. Si vide, l'inscription est annulée
@@ -261,8 +242,7 @@ const
     BORDER_TREE_VERTICAL = 80; //< Colonne de la ligne qui sépare l'arbre (à gauche) du panneau à droite 
     BORDER_CLOCK_HORIZONTAL = 13; //< Ligne qui sépare l'horloge des informations de la session
     BORDER_STATS_HORIZONTAL = 20; //< Ligne qui sépare les informations de la session des instructions 
-    LOGO_WIDTH = 77;
-    LOGO_HEIGHT = 9;
+    LOGO_WIDTH = 77; //< Largeur du logo Rootine
     LOGO_X = (BORDER_WIDTH - LOGO_WIDTH) div 2; //< Colonne du coin supérieur gauche du logo 
     LOGO_Y = 5; //< Ligne du coin supérieur gauche du logo 
     HEADING_ROW = 16; //< Ligne du titre centré, sous le logo
