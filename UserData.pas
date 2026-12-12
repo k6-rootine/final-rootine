@@ -1,5 +1,5 @@
 {
-Cette unité stocke et manipule les informations de l'utilisateur telles que la date d'inscription, l'identité et les statistiques, ainsi que la forêt d'arbres cultivés grâce aux sessions terminées.
+    Cette unité stocke et manipule les informations de l'utilisateur telles que la date d'inscription, l'identité et les statistiques, ainsi que la forêt d'arbres cultivés grâce aux sessions terminées.
 }
 unit UserData;
 
@@ -19,10 +19,10 @@ interface
     nbTreesGrown[i] et speciesName[i] décrivent la même espèce.
     Seuls les indices 1..nbSpecies sont significatifs, le reste vaut '' et 0. }
     type TForest = Record
-            speciesName : Array[1..MAX_SPECIES] of string;
-            nbTreesGrown : Array[1..MAX_SPECIES] of LongInt;
-            nbSpecies : LongInt;
-        end;
+        speciesName : Array[1..MAX_SPECIES] of string;
+        nbTreesGrown : Array[1..MAX_SPECIES] of LongInt;
+        nbSpecies : LongInt;
+    end;
     
    {Le profil de l'utilisateur avec sa forêt et ses statistiques}
     type TUser = Record
@@ -30,7 +30,7 @@ interface
         joinDate : TDate;
         nbSessionsDone, nbCyclesDone, totalFocusTime : LongInt;
         forest : TForest;
-        end;
+    end;
 
 
     {--- DATE ---}
