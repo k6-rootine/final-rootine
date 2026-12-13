@@ -558,7 +558,8 @@ begin
             delete(text, length(text), 1);
             write(KEY_BACKSPACE, ' ', KEY_BACKSPACE);
         end
-        else if key >= ' ' then { the user types a printable character }
+        else { the user types a printable character and limit text length to prevent overflow }
+        if (key >= ' ') and (length(text) < 255) then 
         begin
             if toLower then
                 key := lowercase(key);
