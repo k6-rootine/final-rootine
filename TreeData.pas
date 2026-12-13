@@ -6,8 +6,8 @@ unit TreeData;
 interface
 
 const 
-    MAX_VERTICAL = 35; //< Nombre de lignes de la grille d'affichage d'une phase.
-    MAX_HORIZONTAL = 80; //< Nombre de colonnes de la grille d'affichage d'une phase.
+    MAX_Y = 35; //< Nombre de lignes de la grille d'affichage d'une phase.
+    MAX_X = 80; //< Nombre de colonnes de la grille d'affichage d'une phase.
     MAX_PHASE = 10; //< Nombre maximal de phases de croissance pour un arbre.
 
 type 
@@ -19,8 +19,8 @@ type
 
     { Une "image" de l'arbre à un instant donné de sa croissance. Chaque case de la grille contient un caractère (@code(elem)) et sa couleur (@code(colour)). }
     TPhase = record 
-        elem: Array[1..MAX_VERTICAL, 1..MAX_HORIZONTAL] of Char;
-        colour: Array[1..MAX_VERTICAL, 1..MAX_HORIZONTAL] of TColor;
+        elem: Array[1..MAX_Y, 1..MAX_X] of Char;
+        colour: Array[1..MAX_Y, 1..MAX_X] of TColor;
     end;
 
     { Une espèce d'arbre complète, avec son nom, sa description, et l'ensemble de ses phases de croissance. }
@@ -41,42 +41,42 @@ function initialisePhase(): TPhase;
 { 
     @abstract(Retourne le caractère affiché à une position de la phase.)
     @param(phase La phase consultée.)
-    @param(horizontal Colonne consultée.)
-    @param(vertical Ligne consultée.)
+    @param(x Colonne consultée.)
+    @param(y Ligne consultée.)
     @returns(Le caractère à cette position, ou un espace si la position est en dehors de la grille.)
 }
-function getElement(phase: TPhase; horizontal, vertical: LongInt): Char;
+function getElement(phase: TPhase; x, y: LongInt): Char;
 
 
 {
     @abstract(Modifie le caractère affiché à une position de la phase.)
     Ne fait rien si la position est en dehors de la grille.
     @param(phase La phase modifiée (passée par référence))
-    @param(horizontal Colonne modifiée.)
-    @param(vertical Ligne modifiée.)
+    @param(x Colonne modifiée.)
+    @param(y Ligne modifiée.)
     @param(character Nouveau caractère à afficher à cette position.)
 }
-procedure setElement(var phase: TPhase; horizontal, vertical: LongInt; character: Char);
+procedure setElement(var phase: TPhase; x, y: LongInt; character: Char);
 
 
 { 
     @abstract(Retourne la couleur du caractère à une position de la phase.)
     @param(phase La phase consultée.)
-    @param(horizontal Colonne consultée.)
-    @param(vertical Ligne consultée.)
+    @param(x Colonne consultée.)
+    @param(y Ligne consultée.)
     @returns(La couleur à cette position, ou @code(RED) si la position est en dehors de la grille.)
 }
-function getColor(phase: TPhase; horizontal, vertical: LongInt): TColor;
+function getColor(phase: TPhase; x, y: LongInt): TColor;
 
 
 {
     @abstract(Modifie la couleur du caractère à une position de la phase.)
     @param(phase La phase modifiée (passée par référence).)
-    @param(horizontal Colonne modifiée.)
-    @param(vertical Ligne modifiée.)
+    @param(x Colonne modifiée.)
+    @param(y Ligne modifiée.)
     @param(color Nouvelle couleur à appliquer à cette position.)
 }
-procedure setColor(var phase: TPhase; horizontal, vertical: LongInt; color: TColor);
+procedure setColor(var phase: TPhase; x, y: LongInt; color: TColor);
 
 
 {
@@ -149,48 +149,44 @@ function getNbPhases(tree: TTree): LongInt;
 implementation
 function initialisePhase(): TPhase;
 var 
-    vertical, horizontal: LongInt;
+    y, x: LongInt;
 begin 
-    for vertical := 1 to MAX_VERTICAL do
+    for y := 1 to MAX_Y do
     begin
-        for horizontal := 1 to MAX_HORIZONTAL do
+        for x := 1 to MAX_X do
         begin
-            initialisePhase.elem[vertical][horizontal] := ' ';
-            initialisePhase.colour[vertical][horizontal] := TColor(0);
+            initialisePhase.elem[y][x] := ' ';
+            initialisePhase.colour[y][x] := TColor(0);
         end;
     end;
 end;
 
-function getElement(phase: TPhase; horizontal, vertical: LongInt): Char;
+function getElement(phase: TPhase; x, y: LongInt): Char;
 begin
-    if (horizontal >= 1) and (horizontal <= MAX_HORIZONTAL) and
-       (vertical >= 1) and (vertical <= MAX_VERTICAL) then
-        getElement := phase.elem[vertical][horizontal]
+    if (x >= 1) and (x <= MAX_X) and (y >= 1) and (y <= MAX_Y) then
+        getElement := phase.elem[y][x]
     else
         getElement := ' ';
 end;
 
-procedure setElement(var phase: TPhase; horizontal, vertical: LongInt; character: Char);
+procedure setElement(var phase: TPhase; x, y: LongInt; character: Char);
 begin
-    if (horizontal >= 1) and (horizontal <= MAX_HORIZONTAL) and
-       (vertical >= 1) and (vertical <= MAX_VERTICAL) then
-        phase.elem[vertical][horizontal] := character;
+    if (x >= 1) and (x <= MAX_X) and (y >= 1) and (y <= MAX_Y) then
+        phase.elem[y][x] := character;
 end;
 
-function getColor(phase: TPhase; horizontal, vertical: LongInt): TColor;
+function getColor(phase: TPhase; x, y: LongInt): TColor;
 begin
-    if (horizontal >= 1) and (horizontal <= MAX_HORIZONTAL) and
-       (vertical >= 1) and (vertical <= MAX_VERTICAL) then
-        getColor := TColor(phase.colour[vertical][horizontal])
+    if (x >= 1) and (x <= MAX_X) and (y >= 1) and (y <= MAX_Y) then
+        getColor := TColor(phase.colour[y][x])
     else
         getColor := Red;
 end;
 
-procedure setColor(var phase: TPhase; horizontal, vertical: LongInt; color: TColor);
+procedure setColor(var phase: TPhase; x, y: LongInt; color: TColor);
 begin
-    if (horizontal >= 1) and (horizontal <= MAX_HORIZONTAL) and
-       (vertical >= 1) and (vertical <= MAX_VERTICAL) then
-        phase.colour[vertical][horizontal] := color;
+    if (x >= 1) and (x <= MAX_X) and (y >= 1) and (y <= MAX_Y) then
+        phase.colour[y][x] := color;
 end;
 
 function initialiseTree(): TTree;

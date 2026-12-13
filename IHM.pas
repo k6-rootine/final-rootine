@@ -999,19 +999,19 @@ end;
 
 procedure renderTreeArea(tree: TTree; treePhase: LongInt);
 var 
-    vertical, horizontal: LongInt;
+    x, y: LongInt;
     phase: TPhase;
 begin 
     phase := getPhase(tree, treePhase);
 
-    for vertical := 2 to MAX_VERTICAL - 1 do
+    for y := 2 to MAX_Y - 1 do
     begin
-        for horizontal := 2 to MAX_HORIZONTAL - 1 do
+        for x := 2 to MAX_X - 1 do
         begin
-            GoToXY(horizontal, vertical);
+            GoToXY(x, y);
             { convert TColor to Byte to use it with TextColor }
-            TextColor(Byte(TColor(getColor(phase, horizontal, vertical))));
-            write(getElement(phase, horizontal, vertical));
+            TextColor(Byte(TColor(getColor(phase, x, y))));
+            write(getElement(phase, x, y));
         end;
         writeln;
     end;
