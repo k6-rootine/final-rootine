@@ -611,7 +611,7 @@ begin
     write(nickname);
     TextColor(DEFAULT_COLOR);
     GoToXY(20, 6);
-    write(getName(user));
+    write(copy(getName(user), 1, 19)); { the first name is cut at 19 characters, so that it stays inside the box }
     GoToXY(20, 7);
     write(format('%.2d/%.2d/%4d', [getDay(joinDate), getMonth(joinDate), getYear(joinDate)]));
     GoToXY(20, 9);
@@ -696,7 +696,6 @@ begin
             write(format('%-6s%s (x%d)', ['[' + inttostr(i) + ']', getForestSpeciesName(forest, i), getNbTreesGrown(forest, i)]));
         end;
 
-        { Esc goes back: idx = 0 }
         if not readIntEsc(FIRST_ROW + ROWS_PER_COLUMN + 1, 1, 'Votre choix : ', 1, nbSpecies, idx) then
             idx := 0;
 
