@@ -434,9 +434,10 @@ const
     MSG_WIDTH = length(MSG);
     RETURN_HINT_Y = 4;
 var
-    isCancelled: Boolean;
+    isCancelled, isUserExists: Boolean;
 begin
     isCancelled := False;
+    isUserExists := False;
     enterArea((BORDER_WIDTH - MSG_WIDTH) div 3, CONTENT_ROW, BORDER_WIDTH - 2, BORDER_HEIGHT - 2);
 
     { the hint stays displayed during the whole login }
@@ -447,14 +448,19 @@ begin
     repeat
         if not readTextEsc(1, MSG, True, username) then
             isCancelled := True
-        else if not userExists(username) then
+        else
         begin
+            isUserExists := userExists(username);
+
             { display error message if user doesn't exist }
-            GoToXY(1, 2);
-            clreol;
-            writeln('Utilisateur inexistant. Veuillez reessayer.');
+            if not isUserExists then
+            begin
+                GoToXY(1, 2);
+                clreol;
+                writeln('Utilisateur inexistant. Veuillez reessayer.');
+            end;
         end;
-    until isCancelled or userExists(username);
+    until isCancelled or isUserExists;
 
     leaveArea();
 end;
@@ -464,10 +470,13 @@ const
     FORM_X = 15;
     RETURN_HINT_Y = 1;
 var
-    isCancelled: Boolean;
+    isCancelled, isUserExists, isUsernameValid, isNameValid: Boolean;
 begin
     { initialise variables }
     isCancelled := False;
+    isUserExists := False;
+    isUsernameValid := False;
+    isNameValid := False;
     firstname := '';
     username := '';
     description := '';
@@ -491,16 +500,18 @@ begin
             isCancelled := True
         else
         begin
+            isUserExists := userExists(username);
+            isUsernameValid := isValidUsername(username);
+
             { display error messages. }
             GoToXY(1, 10);
             clreol;
-            if userExists(username) then
+            if isUserExists then
                 writeln('Nom d''utilisateur deja existant. Veuillez reessayer.')
-            else 
-            if not isValidUsername(username) then
+            else if not isUsernameValid then
                 writeln('Nom d''utilisateur invalide. Veuillez reessayer.');
         end;
-    until isCancelled or ((not userExists(username)) and isValidUsername(username));
+    until isCancelled or ((not isUserExists) and isUsernameValid);
 
     { enter first name, if invalid, ask again }
     if not isCancelled then
@@ -509,13 +520,15 @@ begin
                 isCancelled := True
             else
             begin
+                isNameValid := isValidName(firstname);
+
                 { remove the previous error message, then display the new one if needed }
                 GoToXY(1, 12);
                 clreol;
-                if not isValidName(firstname) then
+                if not isNameValid then
                     writeln('Prenom invalide. Veuillez reessayer.');
             end;
-        until isCancelled or isValidName(firstname);
+        until isCancelled or isNameValid;
 
     { enter description }
     if not isCancelled then

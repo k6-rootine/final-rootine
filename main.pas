@@ -44,6 +44,7 @@ procedure handleViewForest(user: TUser);
 var
     forest: TForest;
     tree: TTree;
+    speciesName: String;
     idx: LongInt;
     timedOut: Boolean;
 begin
@@ -53,11 +54,15 @@ begin
         displayForestOverview(forest, idx); { idx = 0 means return, or an empty forest }
 
         if idx > 0 then
-            if treeExists(getForestSpeciesName(forest, idx)) then
+        begin
+            speciesName := getForestSpeciesName(forest, idx);
+
+            if treeExists(speciesName) then
             begin
-                tree := loadTree(getForestSpeciesName(forest, idx));
+                tree := loadTree(speciesName);
                 displayTreeFull(tree, 0, timedOut);
             end;
+        end;
     until idx = 0;
 end;
 
