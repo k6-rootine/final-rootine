@@ -92,17 +92,6 @@ function readIntegerUntil(prompt: String; minValue, maxValue: LongInt; deadline:
 function readInteger(prompt: String; minValue, maxValue: LongInt): LongInt;
 
 {
-    @abstract(Lit un nombre entier compris dans un intervalle, à partir d'une colonne donnée de la ligne courante)
-    Le message d'erreur est écrit sur la ligne située sous la saisie.
-    @param prompt Le message affiché devant la saisie
-    @param minValue La plus petite valeur acceptée
-    @param maxValue La plus grande valeur acceptée
-    @param column La colonne où commence le message (1 = début de la ligne)
-    @returns(Le nombre saisi)
-}
-function readIntegerAt(prompt: String; minValue, maxValue, column: LongInt): LongInt;
-
-{
     @abstract(Lit un texte touche par touche, pour pouvoir l'annuler avec la touche Échap)
     @param row La ligne de la fenêtre courante où le message et la saisie sont écrits
     @param prompt Le message affiché devant la saisie
@@ -111,6 +100,30 @@ function readIntegerAt(prompt: String; minValue, maxValue, column: LongInt): Lon
     @returns(Faux si l'utilisateur a appuyé sur Échap. Vrai si la saisie a été validée avec Entrée)
 }
 function readTextEsc(row: LongInt; prompt: String; toLower: Boolean; var text: String): Boolean;
+
+{
+    @abstract(Lit un nombre entier compris dans un intervalle, à une position donnée, avec possibilité d'annuler avec la touche Échap)
+    Le message d'erreur est écrit sur la ligne située sous la saisie, puis le nombre est redemandé jusqu'à ce qu'il soit valide.
+    @param row La ligne de la fenêtre courante où le message et la saisie sont écrits
+    @param column La colonne où commence le message (1 = début de la ligne)
+    @param prompt Le message affiché devant la saisie
+    @param minValue La plus petite valeur acceptée
+    @param maxValue La plus grande valeur acceptée
+    @param value Le nombre saisi. Si l'utilisateur a annulé, la valeur n'est pas significative
+    @returns(Faux si l'utilisateur a appuyé sur Échap. Vrai si un nombre valide a été saisi)
+}
+function readIntEsc(row, column: LongInt; prompt: String; minValue, maxValue: LongInt; var value: LongInt): Boolean;
+
+{
+    @abstract(Lit une durée en minutes et secondes, avec possibilité d'annuler avec la touche Échap)
+    Le titre est écrit sur la ligne courante, les minutes et les secondes sur la ligne suivante et les messages d'erreur sur la ligne d'après. @br
+    Si le maximum est exactement maxMinutes minutes, les secondes ne sont pas demandées.
+    @param title Le titre de la durée
+    @param maxMinutes Le nombre maximal de minutes
+    @param duration La durée saisie, en secondes. Si l'utilisateur a annulé, la valeur n'est pas significative
+    @returns(Faux si l'utilisateur a appuyé sur Échap. Vrai si une durée valide a été saisie)
+}
+function readDuration(title: String; maxMinutes: LongInt; var duration: LongInt): Boolean;
 
 {
     @abstract(Restreint l'affichage à une zone rectangulaire du cadre)
@@ -513,32 +526,6 @@ begin
     readInteger := readIntegerUntil(prompt, minValue, maxValue, 0, 1, timedOut);
 end;
 
-function readIntegerAt(prompt: String; minValue, maxValue, column: LongInt): LongInt;
-var
-    input: String;
-    value, code, row: LongInt;
-    isValid: Boolean;
-begin
-    value := minValue;
-    row := WhereY;
-    repeat
-        { the input is erased with spaces and not with clreol, to keep what is written further on the line }
-        GoToXY(column, row);
-        write(prompt, StringOfChar(' ', 10));
-        GoToXY(column + length(prompt), row);
-        readln(input);
-
-        val(input, value, code);
-        isValid := (code = 0) and (value >= minValue) and (value <= maxValue);
-
-        GoToXY(1, row + 1);
-        clreol;
-        if not isValid then
-            write('Valeur invalide : entrez un entier entre ', minValue, ' et ', maxValue, '.');
-    until isValid;
-    readIntegerAt := value;
-end;
-
 function readTextEsc(row: LongInt; prompt: String; toLower: Boolean; var text: String): Boolean;
 var
     key, code: Char;
@@ -572,6 +559,102 @@ begin
     if key = KEY_ESC then
         text := '';
     readTextEsc := key <> KEY_ESC;
+end;
+
+function readIntEsc(row, column: LongInt; prompt: String; minValue, maxValue: LongInt; var value: LongInt): Boolean;
+var
+    input: String;
+    code: LongInt;
+    key, specialCode: Char;
+    isValid: Boolean;
+begin
+    value := minValue;
+    repeat
+        { the input is erased with spaces and not with clreol, to keep what is written further on the line }
+        GoToXY(column, row);
+        write(prompt, StringOfChar(' ', 10));
+        GoToXY(column + length(prompt), row);
+
+        input := '';
+        repeat
+            waitKeyCodeUntil(0, 1, key, specialCode);
+
+            if (key = KEY_BACKSPACE) and (length(input) > 0) then
+            begin
+                delete(input, length(input), 1);
+                write(KEY_BACKSPACE, ' ', KEY_BACKSPACE);
+            end
+            else if (key in ['0'..'9']) and (length(input) < 10) then { length input < 10 since longint max 10 digits }
+            begin
+                input := input + key;
+                write(key);
+            end;
+        until (key = KEY_ESC) or (key = KEY_ENTER);
+
+        if key = KEY_ESC then
+            isValid := True { leaves the loop, the cancellation is returned below }
+        else
+        begin
+            val(input, value, code);
+            isValid := (code = 0) and (value >= minValue) and (value <= maxValue);
+
+            GoToXY(1, row + 1);
+            clreol;
+            if not isValid then
+                write('Valeur invalide : entrez un entier entre ', minValue, ' et ', maxValue, '.');
+        end;
+    until isValid;
+    readIntEsc := key <> KEY_ESC;
+end;
+
+function readDuration(title: String; maxMinutes: LongInt; var duration: LongInt): Boolean;
+const
+    SECONDS_COLUMN = 21;
+var
+    minutes, seconds, row: LongInt;
+    isCancelled: Boolean;
+begin
+    { get the current row to write the message and the input fields }
+    row := WhereY;
+    isCancelled := False;
+    minutes := 0;
+    seconds := 0;
+
+    { write the message with the maximum duration allowed }
+    write(title, ' (max ', maxMinutes, ' minutes)');
+
+    repeat
+        { both labels are shown at once, the cursor then goes to the minutes and to the seconds. the row is first cleared, to remove the values of the previous attempt }
+        GoToXY(1, row + 1);
+        clreol;
+        write('minutes : ');
+        GoToXY(SECONDS_COLUMN, row + 1);
+        write('secondes : ');
+
+        if not readIntEsc(row + 1, 1, 'minutes : ', 0, maxMinutes, minutes) then
+            isCancelled := True
+        else if minutes = maxMinutes then
+        begin
+            { the maximum is exactly maxMinutes minutes, so the seconds are not asked and set to 0 }
+            seconds := 0;
+            GoToXY(SECONDS_COLUMN, row + 1);
+            write('secondes : 0');
+        end
+        else if not readIntEsc(row + 1, SECONDS_COLUMN, 'secondes : ', 0, 59, seconds) then
+            isCancelled := True;
+
+        { 0m0s impossible }
+        if not isCancelled and (minutes = 0) and (seconds = 0) then
+        begin
+            GoToXY(1, row + 2);
+            clreol;
+            write('Duree invalide : elle doit etre d''au moins 1 seconde.');
+        end;
+    until isCancelled or (minutes > 0) or (seconds > 0);
+
+    { convert to seconds }
+    duration := minutes * 60 + seconds;
+    readDuration := not isCancelled;
 end;
 
 procedure writeWrapped(text: String; width: LongInt);
