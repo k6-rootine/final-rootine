@@ -237,16 +237,17 @@ procedure initialiseScreen();
 }
 procedure renderStatsArea(phase: TPhaseSession; session: LongInt; speciesName: String; isPaused: Boolean);
 
-const
-    BORDER_CHAR = '*'; //< Caractère avec lequel le cadre est tracé
-    BORDER_TREE_VERTICAL = 80; //< Colonne de la ligne qui sépare l'arbre (à gauche) du panneau à droite 
-    BORDER_CLOCK_HORIZONTAL = 13; //< Ligne qui sépare l'horloge des informations de la session
-    BORDER_STATS_HORIZONTAL = 20; //< Ligne qui sépare les informations de la session des instructions 
-    LOGO_WIDTH = 77; //< Largeur du logo Rootine
-    HEADING_ROW = 16; //< Ligne du titre centré, sous le logo
-    DEFAULT_COLOR = crt.White; //< Couleur par défaut du programme 
-
 implementation
+
+const
+    BORDER_CHAR = '*'; // Caractère avec lequel le cadre est tracé
+    BORDER_TREE_VERTICAL = 80; // Colonne de la ligne qui sépare l'arbre (à gauche) du panneau à droite
+    BORDER_CLOCK_HORIZONTAL = 13; // Ligne qui sépare l'horloge des informations de la session
+    BORDER_STATS_HORIZONTAL = 20; // Ligne qui sépare les informations de la session des instructions
+    LOGO_WIDTH = 77; // Largeur du logo Rootine
+    HEADING_ROW = 16; // Ligne du titre centré, sous le logo
+    DEFAULT_COLOR = crt.White; // Couleur par défaut du programme
+    RETURN_HINT = 'Appuyez sur [Echap] pour revenir.'; // hint displayed on the screens where Esc goes back
 
 function phaseLabel(phase: TPhaseSession): String;
 begin
@@ -431,8 +432,7 @@ procedure displayLogin(var username: String);
 const
     MSG = 'Veuillez entrer votre nom d''utilisateur : ';
     MSG_WIDTH = length(MSG);
-    HINT_Y = 4;
-    HINT = 'Appuyez sur [Echap] pour revenir.';
+    RETURN_HINT_Y = 4;
 var
     isCancelled: Boolean;
 begin
@@ -440,8 +440,8 @@ begin
     enterArea((BORDER_WIDTH - MSG_WIDTH) div 3, CONTENT_ROW, BORDER_WIDTH - 2, BORDER_HEIGHT - 2);
 
     { the hint stays displayed during the whole login }
-    GoToXY(1, HINT_Y);
-    write(HINT);
+    GoToXY(1, RETURN_HINT_Y);
+    write(RETURN_HINT);
 
     { enter username. if doesn't exist, ask again. if esc then cancel and return empty string }
     repeat
@@ -462,11 +462,7 @@ end;
 procedure displayRegister(var firstname, username, description: String);
 const
     FORM_X = 15;
-    HINT_Y = 1;
-    HINT = 'Appuyez sur [Echap] pour revenir.';
-    QUESTION_1 = 'Veuillez entrer votre nom d''utilisateur : ';
-    QUESTION_2 = 'Veuillez entrer votre prenom : ';
-    QUESTION_3 = 'Veuillez entrer une description de votre profil : ';
+    RETURN_HINT_Y = 1;
 var
     isCancelled: Boolean;
 begin
@@ -479,8 +475,8 @@ begin
     enterArea(FORM_X, CONTENT_ROW, FORM_X + 90, BORDER_HEIGHT - 2);
 
     { the hint stays displayed above the form during the whole registration }
-    GoToXY(1, HINT_Y);
-    write(HINT);
+    GoToXY(1, RETURN_HINT_Y);
+    write(RETURN_HINT);
 
     { display instructions under the hint; 91 is the width of the window, so the lines are cut between words }
     GoToXY(1, 3);
@@ -491,7 +487,7 @@ begin
 
     { enter username. if already exists or invalid, ask again. if esc then cancel and return empty string }
     repeat
-        if not readTextEsc(9, QUESTION_1, True, username) then
+        if not readTextEsc(9, 'Veuillez entrer votre nom d''utilisateur : ', True, username) then
             isCancelled := True
         else
         begin
@@ -509,7 +505,7 @@ begin
     { enter first name, if invalid, ask again }
     if not isCancelled then
         repeat
-            if not readTextEsc(11, QUESTION_2, False, firstname) then
+            if not readTextEsc(11, 'Veuillez entrer votre prenom : ', False, firstname) then
                 isCancelled := True
             else
             begin
@@ -523,7 +519,7 @@ begin
 
     { enter description }
     if not isCancelled then
-        if not readTextEsc(13, QUESTION_3, False, description) then
+        if not readTextEsc(13, 'Veuillez entrer une description de votre profil : ', False, description) then
             isCancelled := True;
 
     { a cancelled registration returns empty values }
@@ -779,52 +775,6 @@ begin
     writeln('Sessions avant une pause longue : ', nbSessions);
 end;
 
-function readDuration(title: String; maxMinutes: LongInt): LongInt;
-const
-    SECONDS_COLUMN = 21;
-var
-    minutes, seconds, row: LongInt;
-begin
-    { get the current row to write the message and the input fields }
-    row := WhereY;
-
-    { write the message with the maximum duration allowed }
-    write(title, ' (max ', maxMinutes, ' minutes)');
-
-    repeat
-        { both labels are shown at once, the cursor then goes to the minutes and to the seconds }
-        GoToXY(1, row + 1);
-        write('minutes : ');
-        GoToXY(SECONDS_COLUMN, row + 1);
-        write('secondes : ');
-
-        GoToXY(1, row + 1);
-        minutes := readIntegerAt('minutes : ', 0, maxMinutes, 1);
-
-        GoToXY(SECONDS_COLUMN, row + 1);
-
-        { the maximum is exactly maxMinutes minutes, so the seconds are not asked and set to 0 }
-        if minutes = maxMinutes then
-        begin
-            seconds := 0;
-            write('secondes : 0');
-        end
-        else
-            seconds := readIntegerAt('secondes : ', 0, 59, SECONDS_COLUMN);
-
-        { 0m0s impossible }
-        if (minutes = 0) and (seconds = 0) then
-        begin
-            GoToXY(1, row + 2);
-            clreol;
-            write('Duree invalide : elle doit etre d''au moins 1 seconde.');
-        end;
-    until (minutes > 0) or (seconds > 0);
-
-    { convert to seconds and return }
-    readDuration := minutes * 60 + seconds;
-end;
-
 procedure displayCustomConfiguration(var focusDuration, shortBreakDuration, longBreakDuration, nbSessionsBeforeLongBreak: LongInt; var confirmed: Boolean);
 const
     MAX_MINUTES = 90;
@@ -833,45 +783,62 @@ const
     HEADING_SUMMARY = 'Votre configuration :';
     FORM_CONFIG_WIDTH = length('Sessions avant une pause longue (1-99) : ');
     SUMMARY_CONFIG_WIDTH = length('Sessions avant une pause longue (1-99) : 99');
+    RETURN_HINT_Y = 1;
 var
     key: Char;
+    isCancelled: Boolean;
 begin
     repeat
-        { form: each duration uses 3 rows (title, minutes and seconds, error message) followed by an empty row }
+        { form: the hint, then each duration uses 3 rows (title, minutes and seconds, error message) }
         renderScreenHeader(HEADING_FORM);
 
         enterCenteredArea(FORM_CONFIG_WIDTH);
 
-        GoToXY(1, 1);
-        focusDuration := readDuration('Duree de concentration', MAX_MINUTES);
-        GoToXY(1, 5);
-        shortBreakDuration := readDuration('Duree de pause courte', MAX_MINUTES);
-        GoToXY(1, 9);
-        longBreakDuration := readDuration('Duree de pause longue', MAX_MINUTES);
-        GoToXY(1, 13);
-        nbSessionsBeforeLongBreak := readInteger(format('Sessions avant une pause longue (1-%d) : ', [MAX_NB_SESSIONS]), 1, MAX_NB_SESSIONS);
+        GoToXY(1, RETURN_HINT_Y);
+        write(RETURN_HINT);
+
+        { Esc cancels at any time, in every field }
+        GoToXY(1, 3);
+        isCancelled := not readDuration('Duree de concentration', MAX_MINUTES, focusDuration);
+        if not isCancelled then
+        begin
+            GoToXY(1, 6);
+            isCancelled := not readDuration('Duree de pause courte', MAX_MINUTES, shortBreakDuration);
+        end;
+        if not isCancelled then
+        begin
+            GoToXY(1, 9);
+            isCancelled := not readDuration('Duree de pause longue', MAX_MINUTES, longBreakDuration);
+        end;
+        if not isCancelled then
+            isCancelled := not readIntEsc(11, 1, format('Sessions avant une pause longue (1-%d) : ', [MAX_NB_SESSIONS]), 1, MAX_NB_SESSIONS, nbSessionsBeforeLongBreak);
 
         leaveArea();
 
-        { summary and choice }
-        renderScreenHeader(HEADING_SUMMARY);
+        if isCancelled then
+            key := '0'
+        else
+        begin
+            { summary and choice }
+            renderScreenHeader(HEADING_SUMMARY);
 
-        enterCenteredArea(SUMMARY_CONFIG_WIDTH);
+            enterCenteredArea(SUMMARY_CONFIG_WIDTH);
 
-        { the durations are already in seconds }
-        printConfiguration(focusDuration, shortBreakDuration, longBreakDuration, nbSessionsBeforeLongBreak);
-        writeln;
-        writeln('[1]   Confirmer et demarrer');
-        writeln;
-        writeln('[2]   Modifier les parametres');
-        writeln;
-        writeln('[0]   Annuler');
+            { the durations are already in seconds }
+            printConfiguration(focusDuration, shortBreakDuration, longBreakDuration, nbSessionsBeforeLongBreak);
+            writeln;
+            writeln('[1]   Confirmer et demarrer');
+            writeln;
+            writeln('[2]   Modifier les parametres');
+            writeln;
+            writeln('[0]   Annuler');
 
-        leaveArea();
+            leaveArea();
 
-        repeat
-            key := readkey;
-        until (key = '1') or (key = '2') or (key = '0');
+            repeat
+                key := readkey;
+            until (key = '1') or (key = '2') or (key = '0');
+        end;
     until key <> '2';
 
     confirmed := (key = '1');
