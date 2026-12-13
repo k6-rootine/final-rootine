@@ -243,10 +243,7 @@ const
     BORDER_CLOCK_HORIZONTAL = 13; //< Ligne qui sépare l'horloge des informations de la session
     BORDER_STATS_HORIZONTAL = 20; //< Ligne qui sépare les informations de la session des instructions 
     LOGO_WIDTH = 77; //< Largeur du logo Rootine
-    LOGO_X = (BORDER_WIDTH - LOGO_WIDTH) div 2; //< Colonne du coin supérieur gauche du logo 
-    LOGO_Y = 5; //< Ligne du coin supérieur gauche du logo 
     HEADING_ROW = 16; //< Ligne du titre centré, sous le logo
-    FORM_X = 15; //< Colonne de gauche du formulaire d'inscription 
     DEFAULT_COLOR = crt.White; //< Couleur par défaut du programme 
     LEFT_ARROW = #77; //< Code de la touche flèche gauche
     RIGHT_ARROW = #75; //< Code de la touche flèche droite
@@ -270,24 +267,24 @@ end;
 
 procedure renderOuterBorder();
 var 
-    width, height : LongInt;
+    x, y : LongInt;
 begin 
     GoToXY(1, 1);
-    for height := 1 to BORDER_HEIGHT do
+    for y := 1 to BORDER_HEIGHT do
     begin
-        if (height = 1) or (height = BORDER_HEIGHT) then
+        if (y = 1) or (y = BORDER_HEIGHT) then
         begin 
-            for width := 1 to BORDER_WIDTH do
+            for x := 1 to BORDER_WIDTH do
                 write(BORDER_CHAR);
         end
         else 
         begin 
-            GoToXY(1, height);
+            GoToXY(1, y);
             write(BORDER_CHAR);
-            GoToXY(BORDER_WIDTH, height);
+            GoToXY(BORDER_WIDTH, y);
             write(BORDER_CHAR);
 
-            if (height = BORDER_HEIGHT - 1) then
+            if (y = BORDER_HEIGHT - 1) then
                 writeln;
         end;
     end;
@@ -295,24 +292,24 @@ end;
 
 procedure renderVerticalSeparator();
 var
-    vertical : LongInt;
+    y : LongInt;
 begin
     { draws the vertical line between the tree (left) and the right-hand panel }
-    for vertical := 2 to BORDER_HEIGHT - 1 do
+    for y := 2 to BORDER_HEIGHT - 1 do
     begin
-        GoToXY(BORDER_TREE_VERTICAL, vertical);
+        GoToXY(BORDER_TREE_VERTICAL, y);
         write(BORDER_CHAR);
     end;
 end;
 
 procedure renderHorizontalSeparator(y: LongInt);
 var
-    horizontal : LongInt;
+    x : LongInt;
 begin
     { draws a horizontal line across the right-hand panel at the specified y-coordinate }
-    for horizontal := BORDER_TREE_VERTICAL + 1 to BORDER_WIDTH - 1 do
+    for x := BORDER_TREE_VERTICAL + 1 to BORDER_WIDTH - 1 do
     begin
-        GoToXY(horizontal, y);
+        GoToXY(x, y);
         write(BORDER_CHAR);
     end;
 end;
@@ -328,6 +325,9 @@ begin
 end;
 
 procedure renderScreenHeader(heading: String);
+const
+    LOGO_X = (BORDER_WIDTH - LOGO_WIDTH) div 2;
+    LOGO_Y = 5; 
 begin
     clrscr;
     RootineLogo(LOGO_X, LOGO_Y);
@@ -457,6 +457,8 @@ begin
 end;
 
 procedure displayRegister(var firstname, username, description: String);
+const
+    FORM_X = 15; 
 begin 
     { initialise variables }
     firstname := '';
@@ -659,8 +661,8 @@ begin
     end
     else
     begin
-        { species are listed in columns of ROWS_PER_COLUMN entries, with their tree count }
-        { the list is centered according to its number of columns }
+        { species are listed in columns of ROWS_PER_COLUMN entries, with their tree count
+            the list is centered according to its number of columns }
         nbColumns := (nbSpecies - 1) div ROWS_PER_COLUMN + 1;
         enterCenteredArea(nbColumns * COLUMN_WIDTH);
 
@@ -693,9 +695,9 @@ begin
     { render the tree in final phase }
     renderTreeArea(tree, getNbPhases(tree));
 
+    { render info in the right }
     enterArea(BORDER_TREE_VERTICAL + 3, 3, BORDER_WIDTH - 4, BORDER_HEIGHT - 1);
 
-    { info in the right }
     writeln(uppercase(getSpeciesName(tree)));
     writeln('Apercu de l''etat final');
     writeln;
@@ -711,7 +713,7 @@ end;
 procedure displayCycleModeMenu(var mode: TMode);
 const
     HEADING = 'Veuillez choisir un mode de cycle :';
-    HEADING_WIDTH = length('Veuillez choisir un mode de cycle :');
+    HEADING_WIDTH = length(HEADING);
 var
     key: Char;
     isReturn: Boolean;
@@ -798,6 +800,7 @@ begin
         end;
     until (minutes > 0) or (seconds > 0);
 
+    { convert to seconds and return }
     readDuration := minutes * 60 + seconds;
 end;
 
@@ -805,18 +808,18 @@ procedure displayCustomConfiguration(var focusDuration, shortBreakDuration, long
 const
     MAX_MINUTES = 90;
     MAX_NB_SESSIONS = 99;
-    ENTER_CONFIG_WIDTH = length('Sessions avant une pause longue (1-99) : ');
-    PRINT_CONFIG_WIDTH = length('Sessions avant une pause longue (1-99) : 99');
+    HEADING_FORM = 'Mode personnalise : entrez vos parametres';
+    HEADING_SUMMARY = 'Votre configuration :';
+    FORM_CONFIG_WIDTH = length('Sessions avant une pause longue (1-99) : ');
+    SUMMARY_CONFIG_WIDTH = length('Sessions avant une pause longue (1-99) : 99');
 var
     key: Char;
-    heading: String;
 begin
     repeat
         { form: each duration uses 3 rows (title, minutes and seconds, error message) followed by an empty row }
-        heading := 'Mode personnalise : entrez vos parametres';
-        renderScreenHeader(heading);
+        renderScreenHeader(HEADING_FORM);
 
-        enterCenteredArea(ENTER_CONFIG_WIDTH);
+        enterCenteredArea(FORM_CONFIG_WIDTH);
 
         GoToXY(1, 1);
         focusDuration := readDuration('Duree de concentration', MAX_MINUTES);
@@ -830,10 +833,9 @@ begin
         leaveArea();
 
         { summary and choice }
-        heading := 'Votre configuration :';
-        renderScreenHeader(heading);
+        renderScreenHeader(HEADING_SUMMARY);
 
-        enterCenteredArea(PRINT_CONFIG_WIDTH);
+        enterCenteredArea(SUMMARY_CONFIG_WIDTH);
 
         { the durations are already in seconds }
         printConfiguration(focusDuration, shortBreakDuration, longBreakDuration, nbSessionsBeforeLongBreak);
@@ -915,7 +917,7 @@ begin
         { display the current species in the center, between arrows }
         line := '<   ' + species[i] + '   >';
 
-        { the row is erased first, so that a shorter name does not leave characters of the previous one }
+        { clear the row of the previous species name, then write a new one }
         enterArea(2, CONTENT_ROW + NAME_ROW - 1, BORDER_WIDTH - 1, CONTENT_ROW + NAME_ROW - 1);
         clreol;
         leaveArea();
