@@ -71,13 +71,13 @@ procedure displayMainMenu(var choice: TMainMenuChoice; user: TUser);
 {
     @abstract(Demande le nom d'utilisateur pour importer le profil)
     Le nom saisi est converti automatiquement en minuscules. 
-    Si l'utilisateur n'existe pas, un message d'erreur s'affiche et le nom est redemandé, jusqu'à ce qu'il existe ou qu'une entrée vide soit validée.
-    @param username Le nom d'utilisateur d'un compte existant, ou une chaîne vide si l'utilisateur a annulé
+    Si le profil n'existe pas, un message d'erreur s'affiche et le nom est redemandé, jusqu'à ce qu'il existe ou qu'une entrée vide soit validée.
+    @param username Le nom d'utilisateur d'un profil existant, ou une chaîne vide si l'utilisateur a annulé
 }
 procedure displayLogin(var username: String);
 
 {
-    @abstract(Demande les informations d'un nouveau compte)
+    @abstract(Demande les informations d'un nouveau profil)
     Il y a des conditions imposées sur les informations. @br
     Si l'utilisateur ne les suit pas, des messages d'erreur s'affichent et l'information est redemandée, jusqu'à ce que les entrées soient validées. @br
     Le nom d'utilisateur est converti automatiquement en minuscules. 
@@ -89,7 +89,7 @@ procedure displayRegister(var firstname, username, description: String);
 
 {
     @abstract(Affiche le profil et les statistiques de l'utilisateur)
-    @param user L'utilisateur dont on affiche le profil
+    @param user L'utilisateur dont on affiche les informations du profil
 }
 procedure displayProfile(user: TUser);
 
@@ -354,9 +354,9 @@ begin
 
     writeln('Bienvenue ! Veuillez choisir une option :');
     writeln;
-    writeln('[1]   Importer un compte existant');
+    writeln('[1]   Importer un profil existant');
     writeln;
-    writeln('[2]   Creer un nouveau compte');
+    writeln('[2]   Creer un nouveau profil');
     writeln;
     writeln('[0]   Quitter');
 

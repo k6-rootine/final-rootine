@@ -1,5 +1,5 @@
 ﻿{ 
-    Cette unité gère la lecture et l'écriture des fichiers de sauvegarde des utilisateurs et des arbres.
+    Cette unité gère la lecture et l'écriture des fichiers de sauvegarde des profils et des arbres.
 }
 unit FileManager;
 
@@ -9,28 +9,28 @@ uses UserData, TreeData, SysUtils;
 
 const
     PATH_DATA = 'data/'; //< Chemin vers le dossier contenant les données.
-    PATH_USER = 'data/users/'; //< Chemin vers le dossier contenant les fichiers de sauvegarde des utilisateurs.
+    PATH_USER = 'data/users/'; //< Chemin vers le dossier contenant les fichiers de sauvegarde des profils.
     PATH_TREE = 'data/trees/'; //< Chemin vers le dossier contenant les fichiers de sauvegarde des arbres.
-    FILE_EXT_USER = '.user'; //< Extension des fichiers de sauvegarde des utilisateurs.
+    FILE_EXT_USER = '.user'; //< Extension des fichiers de sauvegarde des profils.
     FILE_EXT_TREE = '.dat'; //< Extension des fichiers de sauvegarde des arbres.
     
 {   
-    @abstract(Vérifie si un utilisateur existe)
+    @abstract(Vérifie si un profil existe)
     Elle cherche un fichier nommé @code(username.user) dans le dossier @code(PATH_USER).
     @param(username Le nom d'utilisateur à vérifier.)
-    @returns(Un booléen indiquant si l'utilisateur existe.)
+    @returns(Un booléen indiquant si le profil existe.)
 }
 function userExists(username: string): Boolean;
 
 {   
-    @abstract(Enregistre un utilisateur dans un fichier.
+    @abstract(Enregistre un profil dans un fichier.
     Crée/actualise @code(username.user) et remplace l'ancienne sauvegarde. Le pseudo doit être un nom de fichier valide, sans chemin.)
 }
 procedure saveUser(user: TUser);
 
 {   
-    @abstract(Charge un utilisateur depuis son fichier)
-    Le pseudo doit être un nom de fichier valide, sans chemin. Retourne un @code(TUser) vide si l'utilisateur n'existe pas.
+    @abstract(Charge un profil depuis son fichier)
+    Le pseudo doit être un nom de fichier valide, sans chemin. Retourne un @code(TUser) vide si le profil n'existe pas.
     @param(username Le nom d'utilisateur à charger.)
     @returns(Un @code(TUser) actualisé.)
 }
