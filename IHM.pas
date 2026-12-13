@@ -481,6 +481,10 @@ begin
         readln(username);
         username := lowercase(username);
 
+        GoToXY(1, 7);
+        clreol;
+        writeln('Veuillez entrer votre nom d''utilisateur : ', username);
+
         { remove the previous error message, then display the new one if needed }
         GoToXY(1, 8);
         clreol;
