@@ -246,9 +246,6 @@ const
     LOGO_X = (BORDER_WIDTH - LOGO_WIDTH) div 2; //< Colonne du coin supérieur gauche du logo 
     LOGO_Y = 5; //< Ligne du coin supérieur gauche du logo 
     HEADING_ROW = 16; //< Ligne du titre centré, sous le logo
-    CONTENT_ROW = 18; //< Première ligne du contenu d'un écran, sous le titre 
-    MENU_X = 40; //< Colonne de gauche des menus et des choix 
-    LIST_X = 30; //< Colonne de gauche des listes, de la connexion et du profil 
     FORM_X = 15; //< Colonne de gauche du formulaire d'inscription 
     DEFAULT_COLOR = crt.White; //< Couleur par défaut du programme 
     LEFT_ARROW = #77; //< Code de la touche flèche gauche
@@ -347,11 +344,13 @@ begin
 end;
 
 procedure displayStartMenu(var choice: TStartChoice);
+const
+    MSG_WIDTH = length('Bienvenue ! Veuillez choisir une option :');
 var 
     key: Char;
 begin 
     { menu }
-    enterArea(MENU_X, CONTENT_ROW, MENU_X + 40, BORDER_HEIGHT - 2);
+    enterCenteredArea(MSG_WIDTH);
 
     writeln('Bienvenue ! Veuillez choisir une option :');
     writeln;
@@ -397,7 +396,7 @@ begin
     writeln;
 
     { center the options area horizontally }
-    enterArea((BORDER_WIDTH - MSG_WIDTH) div 2 + 1, CONTENT_ROW, BORDER_WIDTH - 2, BORDER_HEIGHT - 2);
+    enterCenteredArea(MSG_WIDTH);
 
     { menu }
     writeln('Veuillez choisir une option :');
@@ -518,9 +517,9 @@ end;
 procedure displayProfile(user: TUser);
 const
     BOX_WIDTH = 40; { width of the box, borders included }
-    STATS_WIDTH = 54; { width of the statistics area, borders included } 
+    STATS_WIDTH = 46; { width of the statistics area, borders included } 
     GAP_WIDTH = 6; { width of the gap between the box and the statistics area }
-    BOX_X = (BORDER_WIDTH - 2 - BOX_WIDTH - STATS_WIDTH - GAP_WIDTH) div 2; { starting column of the box }
+    BOX_X = (BORDER_WIDTH - 2 - BOX_WIDTH - STATS_WIDTH - GAP_WIDTH) div 2 + 2; { starting column of the box }
     STATS_X = BOX_X + BOX_WIDTH + GAP_WIDTH; { starting column of the statistics area }
     MSG_WIDTH = length('Appuyez sur une touche pour revenir...'); { width of the message at the bottom }
 var
@@ -544,7 +543,7 @@ begin
         for i := length(nickname) - 1 downto 1 do
             insert(' ', nickname, i + 1)
     else
-        nickname := copy(nickname, 1, 19);  { we cut the nickname if it's too long }
+        nickname := copy(nickname, 1, 19);  { we cut the nickname if it's too long (also just in case max username length is > 19) }
 
     description := getUserDescription(user);
 
@@ -563,11 +562,11 @@ begin
         write('|');
     end;
 
-    GoToXY(3, 3);
+    GoToXY(3, 2);
     write('+', StringOfChar('-', 12), '+');
-    GoToXY(3, 12);
+    GoToXY(3, 11);
     write('+', StringOfChar('-', 12), '+');
-    for i := 4 to 11 do
+    for i := 3 to 10 do
     begin
         GoToXY(3, i);
         write('|');
@@ -576,35 +575,35 @@ begin
     end;
 
     { little portrait }
-    GoToXY(4, 5);
+    GoToXY(4, 4);
     write('    .--.    ');
-    GoToXY(4, 6);
+    GoToXY(4, 5);
     write('   (    )   ');
-    GoToXY(4, 7);
+    GoToXY(4, 6);
     write('    ''--''    ');
-    GoToXY(4, 8);
+    GoToXY(4, 7);
     write('  .------.  ');
-    GoToXY(4, 9);
+    GoToXY(4, 8);
     write(' /        \ ');
 
     { writing the information }
-    GoToXY(20, 5);
+    GoToXY(20, 4);
     TextColor(crt.Yellow);
     write(nickname);
     TextColor(DEFAULT_COLOR);
-    GoToXY(20, 7);
+    GoToXY(20, 6);
     write(getName(user));
-    GoToXY(20, 8);
+    GoToXY(20, 7);
     write(format('%.2d/%.2d/%4d', [getDay(joinDate), getMonth(joinDate), getYear(joinDate)]));
-    GoToXY(20, 10);
+    GoToXY(20, 9);
     write(copy(description, 1, 19)); { we only display the first 19 characters of the description on the first line, the rest is cut off and shown on the second line }
-    GoToXY(20, 11);
+    GoToXY(20, 10);
     write(copy(description, 20, 19));
 
     leaveArea();
 
     { statistics }
-    enterArea(STATS_X, CONTENT_ROW + 4, BORDER_WIDTH - 1, CONTENT_ROW + 9);
+    enterArea(STATS_X, CONTENT_ROW + 3, BORDER_WIDTH - 1, CONTENT_ROW + 9);
 
     GoToXY(1, 2);
     write('Nombre de cycles completes : ', getNbCyclesDone(user));
@@ -619,7 +618,8 @@ begin
 
     leaveArea();
 
-    GoToXY((BORDER_WIDTH - 2 - MSG_WIDTH) div 2 + 1, 16); { center the message horizontally }
+    enterCenteredArea(MSG_WIDTH);
+    GoToXY(1, 16);
     write('Appuyez sur une touche pour revenir...');
 
     leaveArea();
@@ -629,11 +629,12 @@ procedure displayForestOverview(forest: TForest; var idx: LongInt);
 const
     ROWS_PER_COLUMN = 7; { divides the list into multiple columns }
     COLUMN_WIDTH = 30;
+    MSG_1_WIDTH = length('Terminez une session de concentration pour faire pousser votre premier arbre.'); 
+    MSG_2_WIDTH = length('Appuyez sur une touche pour revenir...');
 var
-    i, nbSpecies: LongInt;
+    i, nbSpecies, nbColumns: LongInt;
     heading: String;
 begin
-    { get information about nbspecies }
     nbSpecies := getNbSpecies(forest);
 
     if nbSpecies = 0 then
@@ -645,14 +646,13 @@ begin
 
     if nbSpecies = 0 then
     begin
-        enterArea(2, CONTENT_ROW, BORDER_WIDTH - 1, BORDER_HEIGHT - 2);
-
-        GoToXY((BORDER_WIDTH - 2 - length('Terminez une session de concentration pour faire pousser votre premier arbre.')) div 2 + 1, 1);
+        enterCenteredArea(MSG_1_WIDTH);
         write('Terminez une session de concentration pour faire pousser votre premier arbre.');
+        leaveArea();
 
-        GoToXY((BORDER_WIDTH - 2 - length('Appuyez sur une touche pour revenir...')) div 2 + 1, 3);
+        enterCenteredArea(MSG_2_WIDTH);
+        GoToXY(1, 3);
         write('Appuyez sur une touche pour revenir...');
-
         leaveArea();
         readkey;
         idx := 0;
@@ -661,7 +661,8 @@ begin
     begin
         { species are listed in columns of ROWS_PER_COLUMN entries, with their tree count }
         { the list is centered according to its number of columns }
-        enterArea((BORDER_WIDTH - ((nbSpecies - 1) div ROWS_PER_COLUMN + 1) * COLUMN_WIDTH) div 2 + 2, CONTENT_ROW, BORDER_WIDTH - 1, BORDER_HEIGHT - 2);
+        nbColumns := (nbSpecies - 1) div ROWS_PER_COLUMN + 1;
+        enterCenteredArea(nbColumns * COLUMN_WIDTH);
 
         for i := 1 to nbSpecies do
         begin
@@ -708,19 +709,20 @@ begin
 end;
 
 procedure displayCycleModeMenu(var mode: TMode);
+const
+    HEADING = 'Veuillez choisir un mode de cycle :';
+    HEADING_WIDTH = length('Veuillez choisir un mode de cycle :');
 var
     key: Char;
     isReturn: Boolean;
-    heading: String;
 begin
     { initialise variables }
     isReturn := False;
     mode := NONE_MODE;
-    heading := 'Veuillez choisir un mode de cycle :';
 
-    renderScreenHeader(heading);
+    renderScreenHeader(HEADING);
 
-    enterArea((BORDER_WIDTH - length('[2]   Mode Personnalise')) div 2 + 1, CONTENT_ROW, BORDER_WIDTH - 2, BORDER_HEIGHT - 2);
+    enterCenteredArea(HEADING_WIDTH);
 
     writeln('[1]   Mode Pomodoro');
     writeln;
@@ -742,9 +744,9 @@ begin
     until (mode in [POMODORO, CUSTOM]) or isReturn;
 end;
 
-{ durations are given in seconds }
 procedure printConfiguration(focus, shortBreak, longBreak, nbSessions: LongInt);
 begin
+    { attention: here durations are given in seconds }
     writeln('Duree de concentration : ', focus div 60, ' m ', focus mod 60, ' s');
     writeln;
     writeln('Duree de pause courte : ', shortBreak div 60, ' m ', shortBreak mod 60, ' s');
@@ -760,8 +762,12 @@ const
 var
     minutes, seconds, row: LongInt;
 begin
+    { get the current row to write the message and the input fields }
     row := WhereY;
+
+    { write the message with the maximum duration allowed }
     write(title, ' (max ', maxMinutes, ' minutes)');
+
     repeat
         { both labels are shown at once, the cursor then goes to the minutes and to the seconds }
         GoToXY(1, row + 1);
@@ -773,6 +779,7 @@ begin
         minutes := readIntegerAt('minutes : ', 0, maxMinutes, 1);
 
         GoToXY(SECONDS_COLUMN, row + 1);
+
         { the maximum is exactly maxMinutes minutes, so the seconds are not asked and set to 0 }
         if minutes = maxMinutes then
         begin
@@ -782,6 +789,7 @@ begin
         else
             seconds := readIntegerAt('secondes : ', 0, 59, SECONDS_COLUMN);
 
+        { 0m0s impossible }
         if (minutes = 0) and (seconds = 0) then
         begin
             GoToXY(1, row + 2);
@@ -797,6 +805,8 @@ procedure displayCustomConfiguration(var focusDuration, shortBreakDuration, long
 const
     MAX_MINUTES = 90;
     MAX_NB_SESSIONS = 99;
+    ENTER_CONFIG_WIDTH = length('Sessions avant une pause longue (1-99) : ');
+    PRINT_CONFIG_WIDTH = length('Sessions avant une pause longue (1-99) : 99');
 var
     key: Char;
     heading: String;
@@ -806,7 +816,7 @@ begin
         heading := 'Mode personnalise : entrez vos parametres';
         renderScreenHeader(heading);
 
-        enterArea((BORDER_WIDTH - length('Sessions avant une pause longue (1-99) : ')) div 2 + 1, CONTENT_ROW, BORDER_WIDTH - 2, BORDER_HEIGHT - 2);
+        enterCenteredArea(ENTER_CONFIG_WIDTH);
 
         GoToXY(1, 1);
         focusDuration := readDuration('Duree de concentration', MAX_MINUTES);
@@ -823,8 +833,9 @@ begin
         heading := 'Votre configuration :';
         renderScreenHeader(heading);
 
-        enterArea((BORDER_WIDTH - length('Sessions avant une pause longue : 99')) div 2 + 1, CONTENT_ROW, BORDER_WIDTH - 2, BORDER_HEIGHT - 2);
+        enterCenteredArea(PRINT_CONFIG_WIDTH);
 
+        { the durations are already in seconds }
         printConfiguration(focusDuration, shortBreakDuration, longBreakDuration, nbSessionsBeforeLongBreak);
         writeln;
         writeln('[1]   Confirmer et demarrer');
@@ -844,16 +855,17 @@ begin
 end;
 
 procedure displayPomodoroConfiguration(focusDuration, shortBreakDuration, longBreakDuration, nbSessionsBeforeLongBreak: LongInt; var confirmed: Boolean);
+const
+    PRINT_CONFIG_WIDTH = length('Sessions avant une pause longue : 99');
+    HEADING = 'Mode Pomodoro';
 var
     key: Char;
-    heading: String;
 begin
-    heading := 'Mode Pomodoro';
-    renderScreenHeader(heading);
+    renderScreenHeader(HEADING);
 
-    enterArea((BORDER_WIDTH - length('Sessions avant une pause longue : 99')) div 2 + 1, CONTENT_ROW, BORDER_WIDTH - 2, BORDER_HEIGHT - 2);
+    enterCenteredArea(PRINT_CONFIG_WIDTH);
 
-    { the durations of the pomodoro are in minutes }
+    { attention: the duration variables are in minutes }
     printConfiguration(focusDuration * 60, shortBreakDuration * 60, longBreakDuration * 60, nbSessionsBeforeLongBreak);
     writeln;
     writeln('[1]   Confirmer et demarrer');
@@ -874,21 +886,24 @@ const
     NAME_ROW = 1; { rows are relative to CONTENT_ROW }
     HELP_ROW = 3;
     COUNTDOWN_ROW = 14;
+    HEADING = 'Selectionnez un arbre a faire pousser :';
+    HELP = '[<-][->] Defiler   [Entree] Choisir   [Echap] Retour';
+    OPTION_WIDTH = length('[0]   Retour / Choisir un autre arbre');
+    HEADING_WIDTH = length(HEADING);
+    HELP_WIDTH = length(HELP);
+
 var
-    i, nbSpecies, x: LongInt;
-    heading, line, help: String;
+    i, nbSpecies: LongInt;
+    line: String;
     key, code: Char;
     done: Boolean;
 begin
     nbSpecies := getNbAvailableSpecies(species);
-    heading := 'Selectionnez un arbre a faire pousser :';
-    help := '[<-][->] Defiler   [Entree] Choisir   [Echap] Retour';
 
-    renderScreenHeader(heading);
+    renderScreenHeader(HEADING);
 
-    { the area is as wide as the text and centered in the frame }
-    x := (BORDER_WIDTH - length(help)) div 2 + 1;
-    enterArea(x, CONTENT_ROW + HELP_ROW - 1, x + length(help) - 1, CONTENT_ROW + HELP_ROW - 1);
+    enterCenteredArea(HELP_WIDTH);
+    GoToXY(1, HELP_ROW);
     write(help);
     leaveArea();
 
@@ -906,13 +921,13 @@ begin
         clreol;
         leaveArea();
         
-        x := (BORDER_WIDTH - length(line)) div 2 + 1;
-        enterArea(x, CONTENT_ROW + NAME_ROW - 1, x + length(line) - 1, CONTENT_ROW + NAME_ROW - 1);
+        enterCenteredArea(length(line));
+        GoToXY(1, NAME_ROW);
         write(line);
         leaveArea();
 
         { same area and same row as the countdown of displayTreeChoice, so it is at the same position }
-        enterArea((BORDER_WIDTH - length('[0]   Retour / Choisir un autre arbre')) div 2 + 1, CONTENT_ROW, BORDER_WIDTH - 2, BORDER_HEIGHT - 2);
+        enterCenteredArea(OPTION_WIDTH);
 
         if not waitKeyCodeUntil(deadline, COUNTDOWN_ROW, key, code) then
             timedOut := True { time is up }
@@ -935,6 +950,8 @@ begin
 end;
 
 procedure displayTreeChoice(speciesName: String; var action: TTreeChoice; deadline: Int64; var timedOut: Boolean);
+const
+    OPTION_WIDTH = length('[0]   Retour / Choisir un autre arbre');
 var
     key: Char;
     heading: String;
@@ -946,7 +963,7 @@ begin
 
     renderScreenHeader(heading);
 
-    enterArea((BORDER_WIDTH - length('[0]   Retour / Choisir un autre arbre')) div 2 + 1, CONTENT_ROW, BORDER_WIDTH - 2, BORDER_HEIGHT - 2);
+    enterCenteredArea(OPTION_WIDTH);
 
     writeln('[1]   Confirmer ce choix');
     writeln;
@@ -986,6 +1003,7 @@ begin
         for horizontal := 2 to MAX_HORIZONTAL - 1 do
         begin
             GoToXY(horizontal, vertical);
+            { convert TColor to Byte to use it with TextColor }
             TextColor(Byte(TColor(getColor(phase, horizontal, vertical))));
             write(getElement(phase, horizontal, vertical));
         end;
@@ -1055,7 +1073,6 @@ begin
     writeln('Session : ', session);
     writeln('Arbre : ', speciesName);
 
-    { write, not writeln: a newline on the last row would scroll the area }
     if isPaused then
         write('Etat : En pause')
     else
@@ -1088,6 +1105,8 @@ begin
 end;
 
 procedure displayCycleEnd(cycle: TCycle);
+const
+    MSG_WIDTH = length('Appuyez sur une touche pour continuer...');
 var
     heading, modeName: String;
     nbSessionsDone: LongInt;
@@ -1113,7 +1132,7 @@ begin
 
     renderScreenHeader(heading);
 
-    enterArea(MENU_X, CONTENT_ROW, MENU_X + 40, BORDER_HEIGHT - 2);
+    enterCenteredArea(MSG_WIDTH);
 
     writeln('Mode : ', modeName);
     writeln;
