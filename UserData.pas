@@ -151,7 +151,7 @@ interface
     function getForest(user: TUser): TForest;
 
     { @param user  L'utilisateur à consulter.
-    @returns La date de création du compte.}
+    @returns La date de création du profil.}
     function getJoinDate(user: TUser): TDate;
 
     {Ajoute un arbre cultivé de l'espèce donnée à la forêt de l'utilisateur.

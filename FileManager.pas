@@ -55,8 +55,9 @@ function loadTree(speciesName: string): TTree;
 
 { 
     @abstract(Récupère la liste des espèces d'arbres disponibles)
-    Lit le fichier @code(species.txt) contenant la liste des espèces d'arbres disponibles et retourne un tableau de type @code(TStringArray). 
-    @returns(Un @code(TStringArray) contenant les noms des espèces d'arbres disponibles, au maximum @code(MAX_SPECIES).)
+    Parcourt le dossier @code(PATH_TREE) et retient chaque fichier d'extension @code(FILE_EXT_TREE), en ignorant les dossiers et les fichiers cachés. Le nom d'une espèce est celui du fichier, sans son extension. @br
+    Les noms sont triés par ordre alphabétique.
+    @returns(Un @code(TStringArray) contenant les noms des espèces d'arbres disponibles, ou un tableau vide si le dossier ne contient aucune espèce.)
 }
 function getAvailableSpecies(): TStringArray;
 
