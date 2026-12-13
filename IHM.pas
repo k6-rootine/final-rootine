@@ -378,7 +378,7 @@ end;
 
 procedure displayMainMenu(var choice: TMainMenuChoice; user: TUser);
 const
-    MSG_WIDTH = length('[1]   Demarrer une session de travail');
+    OPTION_WIDTH = length('[1]   Demarrer une session de travail');
 var 
     welcomeMessage: String;
     key: Char;
@@ -396,7 +396,7 @@ begin
     writeln;
 
     { center the options area horizontally }
-    enterCenteredArea(MSG_WIDTH);
+    enterCenteredArea(OPTION_WIDTH);
 
     { menu }
     writeln('Veuillez choisir une option :');
@@ -891,7 +891,6 @@ const
     OPTION_WIDTH = length('[0]   Retour / Choisir un autre arbre');
     HEADING_WIDTH = length(HEADING);
     HELP_WIDTH = length(HELP);
-
 var
     i, nbSpecies: LongInt;
     line: String;
