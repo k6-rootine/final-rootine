@@ -118,8 +118,7 @@ procedure enterArea(x1, y1, x2, y2: LongInt);
 procedure leaveArea();
 
 {
-    @abstract(Restreint l'affichage à la zone de contenu, centrée pour un texte d'une certaine largeur)
-    La zone commence à la colonne qui centre un texte de cette largeur, et reste ouverte à droite et en bas.
+    @abstract(Restreint l'affichage à la zone de contenu, à partir de la colonne qui centre un texte d'une certaine largeur)
     @param width La largeur du texte à centrer, en colonnes
 }
 procedure enterCenteredArea(width: LongInt);
