@@ -615,7 +615,7 @@ begin
     GoToXY(20, 7);
     write(format('%.2d/%.2d/%4d', [getDay(joinDate), getMonth(joinDate), getYear(joinDate)]));
     GoToXY(20, 9);
-    write(copy(description, 1, 19)); { we only display the first 19 characters of the description on the first line, the rest is cut off and shown on the second line }
+    write(copy(description, 1, 19)); { the description is cut at 19 characters, so that it stays inside the box }
     GoToXY(20, 10);
     write(copy(description, 20, 19));
 
