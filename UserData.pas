@@ -26,7 +26,7 @@ interface
     
    {Le profil de l'utilisateur avec sa forêt et ses statistiques}
     type TUser = Record
-        name, username, description : string;
+        firstname, username, description : string;
         joinDate : TDate;
         nbSessionsDone, nbCyclesDone, totalFocusTime : LongInt;
         forest : TForest;
@@ -87,19 +87,19 @@ interface
     {--UTILISATEUR--}
 
     { Crée un nouvel utilisateur vierge.
-        Le nom, le nom d'utilisateur et la description sont vides, tous les compteurs valent 0,
+        Le prénom, le nom d'utilisateur et la description sont vides, tous les compteurs valent 0,
         la forêt est vide, et joinDate est fixée à la date système du jour.
         @returns Un nouvel utilisateur. }
     function initialiseUser(): TUser;
 
     { @param user  L'utilisateur à consulter.
-    @returns Le nom affiché de l'utilisateur. }
-    function getName(user: TUser): string;
+    @returns Le prénom de l'utilisateur. }
+    function getFirstname(user: TUser): string;
 
-    { Définit le nom affiché de l'utilisateur.
+    { Définit le prénom de l'utilisateur.
         @param user  L'utilisateur à modifier.
-        @param name  Le nouveau nom. }
-    procedure setName(var user: TUser; name: string);
+        @param firstname  Le nouveau prénom. }
+    procedure setFirstname(var user: TUser; firstname: string);
 
     { Définit le nom d'utilisateur. Aucune vérification d'unicité ni de format n'est faite ici.
         @param user      L'utilisateur à modifier.
@@ -260,7 +260,7 @@ implementation
     begin
         DecodeDate(Date, yy, mm, dd);
 
-        user.name := '';
+        user.firstname := '';
         user.username := '';
         user.description := '';
         user.joinDate := initialiseDate(dd, mm, yy);
@@ -272,14 +272,14 @@ implementation
         initialiseUser := user;
     end;
 
-    function getName(user: TUser): string;
+    function getFirstname(user: TUser): string;
     begin
-        getName := user.name;
+        getFirstname := user.firstname;
     end;
  
-    procedure setName(var user: TUser; name: string);
+    procedure setFirstname(var user: TUser; firstname: string);
     begin
-        user.name := name;
+        user.firstname := firstname;
     end;
  
     function getUsername(user: TUser): string;

@@ -132,15 +132,15 @@ implementation
 
     procedure pauseTimer(var timer: TTimer);
     begin 
-    if not timer.isPaused and not isFinished(timer) then
-        timer.isPaused := True;
+        if not timer.isPaused and not isFinished(timer) then
+            timer.isPaused := True;
 
     end;
 
     procedure resumeTimer(var timer: TTimer);
     begin 
-    if not isFinished(timer) then
-        timer.isPaused := False;
+        if not isFinished(timer) then
+            timer.isPaused := False;
     end;
 
 end.

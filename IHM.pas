@@ -382,10 +382,10 @@ var
 begin 
     { if the user has a first name, use it in the welcome message. 
         otherwise, use the username }
-    if getName(user) = '' then
+    if getFirstname(user) = '' then
         welcomeMessage := 'Salut, ' + getUsername(user) + ' ! Pret a commencer une session de travail ?'
     else
-        welcomeMessage := 'Salut, ' + getName(user) + ' ! Pret a commencer une session de travail ?';
+        welcomeMessage := 'Salut, ' + getFirstname(user) + ' ! Pret a commencer une session de travail ?';
 
     { center the welcome message horizontally }
     GoToXY((BORDER_WIDTH - length(welcomeMessage)) div 2, HEADING_ROW);
@@ -470,13 +470,13 @@ const
     FORM_X = 15;
     RETURN_HINT_Y = 1;
 var
-    isCancelled, isUserExists, isUsernameValid, isNameValid: Boolean;
+    isCancelled, isUserExists, isUsernameValid, isFirstnameValid: Boolean;
 begin
     { initialise variables }
     isCancelled := False;
     isUserExists := False;
     isUsernameValid := False;
-    isNameValid := False;
+    isFirstnameValid := False;
     firstname := '';
     username := '';
     description := '';
@@ -520,15 +520,15 @@ begin
                 isCancelled := True
             else
             begin
-                isNameValid := isValidName(firstname);
+                isFirstnameValid := isValidFirstname(firstname);
 
                 { remove the previous error message, then display the new one if needed }
                 GoToXY(1, 12);
                 clreol;
-                if not isNameValid then
+                if not isFirstnameValid then
                     writeln('Prenom invalide. Veuillez reessayer.');
             end;
-        until isCancelled or isNameValid;
+        until isCancelled or isFirstnameValid;
 
     { enter description }
     if not isCancelled then
@@ -624,7 +624,7 @@ begin
     write(nickname);
     TextColor(DEFAULT_COLOR);
     GoToXY(20, 6);
-    write(copy(getName(user), 1, 19)); { the first name is cut at 19 characters, so that it stays inside the box }
+    write(copy(getFirstname(user), 1, 19)); { the first name is cut at 19 characters, so that it stays inside the box }
     GoToXY(20, 7);
     write(format('%.2d/%.2d/%4d', [getDay(joinDate), getMonth(joinDate), getYear(joinDate)]));
     GoToXY(20, 9);
@@ -909,7 +909,7 @@ begin
 
     enterCenteredArea(HELP_WIDTH);
     GoToXY(1, HELP_ROW);
-    write(help);
+    write(HELP);
     leaveArea();
 
     i := 0; { index in species, starts at 0 }
@@ -957,6 +957,7 @@ end;
 procedure displayTreeChoice(speciesName: String; var action: TTreeChoice; deadline: Int64; var timedOut: Boolean);
 const
     OPTION_WIDTH = length('[0]   Retour / Choisir un autre arbre');
+    COUNTDOWN_ROW = 14;
 var
     key: Char;
     heading: String;
@@ -977,7 +978,7 @@ begin
     writeln('[0]   Retour / Choisir un autre arbre');
 
     repeat
-        if waitKeyUntil(deadline, 14, key) then
+        if waitKeyUntil(deadline, COUNTDOWN_ROW, key) then
         begin
             if (key = '1') then
                 action := CONFIRM_TREE

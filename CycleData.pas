@@ -174,7 +174,7 @@ implementation
     procedure finishCycle(var cycle: TCycle);
     begin
     if cycle.state = IN_PROGRESS then
-            cycle.state := FINISHED;
+        cycle.state := FINISHED;
     end;
 
     procedure abandonCycle(var cycle: Tcycle);
@@ -183,4 +183,4 @@ implementation
         cycle.state := ABANDONED;
     end;
 
-    end.
+end.

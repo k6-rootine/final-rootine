@@ -29,10 +29,10 @@ function isValidUsername(username: String): Boolean;
 
 {
     @abstract(Vérifie qu'un prénom est valide)   
-    @param fullname Le prénom à vérifier
+    @param firstname Le prénom à vérifier
     @returns(Vrai si le prénom est valide)
 }
-function isValidName(fullname: String): Boolean;
+function isValidFirstname(firstname: String): Boolean;
 
 {
     @abstract(Calcule la phase de croissance d'un arbre selon le temps écoulé)
@@ -155,7 +155,7 @@ const
 implementation
 const 
     ALLOWED_USERNAME_CHARS = ['a'..'z', '0'..'9'];
-    ALLOWED_FULLNAME_CHARS = ['a'..'z', 'A'..'Z', ' ', '-', ''''];
+    ALLOWED_FIRSTNAME_CHARS = ['a'..'z', 'A'..'Z', ' ', '-', ''''];
     NUMBERS : Array[0..9, 1..7] of String = (
         ('######', '##  ##', '##  ##', '##  ##', '##  ##', '##  ##', '######'),   { 0 }
         ('####  ', '  ##  ', '  ##  ', '  ##  ', '  ##  ', '  ##  ', '######'),   { 1 }
@@ -293,19 +293,19 @@ begin
     isValidUsername := True;
 end;
 
-function isValidName(fullname: String): Boolean;
+function isValidFirstname(firstname: String): Boolean;
 var 
     i: LongInt;
 begin
-    for i := 1 to length(fullname) do
+    for i := 1 to length(firstname) do
     begin
-        if not (fullname[i] in ALLOWED_FULLNAME_CHARS) then
+        if not (firstname[i] in ALLOWED_FIRSTNAME_CHARS) then
         begin
-            isValidName := False;
+            isValidFirstname := False;
             Exit;
         end;
     end;
-    isValidName := True;
+    isValidFirstname := True;
 end;
 
 function computeGrowthPhase(nbPhases, elapsed, duration: LongInt): LongInt;

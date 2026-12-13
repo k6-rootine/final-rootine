@@ -25,15 +25,15 @@ end;
 
 procedure handleRegistration(var user: TUser);
 var
-    fullname, username, description: String;
+    firstname, username, description: String;
 begin
     renderScreenHeader('');
-    displayRegister(fullname, username, description);
+    displayRegister(firstname, username, description);
 
     { an empty username means that the registration was cancelled: nothing is saved }
     if username <> '' then
     begin
-        setName(user, fullname);
+        setFirstname(user, firstname);
         setUsername(user, username);
         setUserDescription(user, description);
         saveUser(user);
@@ -326,7 +326,7 @@ begin
                 { the clock is drawn first, then the tree if its growth phase changed }
                 renderClockArea(getRemainingTime(timer));
                 currentTreePhase := getDisplayedTreePhase(tree, cycle, timer);
-                
+
                 if currentTreePhase <> displayedPhase then
                 begin
                     displayedPhase := currentTreePhase;
