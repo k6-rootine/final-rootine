@@ -71,16 +71,6 @@ function waitKeyUntil(deadline: Int64; countdownRow: LongInt; var key: Char): Bo
 function waitKeyCodeUntil(deadline: Int64; countdownRow: LongInt; var key, code: Char): Boolean;
 
 {
-    @abstract(Lit un nombre entier compris dans un intervalle)
-    Le message d'erreur est écrit sur la ligne située sous la saisie, puis le nombre est redemandé jusqu'à ce qu'il soit valide.
-    @param prompt Le message affiché devant la saisie
-    @param minValue La plus petite valeur acceptée
-    @param maxValue La plus grande valeur acceptée
-    @returns(Le nombre saisi)
-}
-function readInteger(prompt: String; minValue, maxValue: LongInt): LongInt;
-
-{
     @abstract(Lit un texte touche par touche, avec possibilité d'annuler avec la touche Échap)
     @param row La ligne de la fenêtre courante où le message et la saisie sont écrits
     @param prompt Le message affiché devant la saisie
@@ -440,32 +430,6 @@ begin
         else
             waitKeyCodeUntil := False;
     end;
-end;
-
-function readInteger(prompt: String; minValue, maxValue: LongInt): LongInt;
-var
-    input: String;
-    value, code, row: LongInt;
-    isValid: Boolean;
-begin
-    value := minValue;
-    row := WhereY;
-    repeat
-        { write the prompt at a specific coord }
-        GoToXY(1, row);
-        clreol;
-        write(prompt);
-        readln(input);
-
-        val(input, value, code);
-        isValid := (code = 0) and (value >= minValue) and (value <= maxValue);
-
-        GoToXY(1, row + 1);
-        clreol;
-        if not isValid then
-            write('Valeur invalide : entrez un entier entre ', minValue, ' et ', maxValue, '.');
-    until isValid;
-    readInteger := value;
 end;
 
 function readTextEsc(row: LongInt; prompt: String; toLower: Boolean; var text: String): Boolean;
