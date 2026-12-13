@@ -118,6 +118,13 @@ procedure enterArea(x1, y1, x2, y2: LongInt);
 procedure leaveArea();
 
 {
+    @abstract(Restreint l'affichage à la zone de contenu, centrée pour un texte d'une certaine largeur)
+    La zone commence à la colonne qui centre un texte de cette largeur, et reste ouverte à droite et en bas.
+    @param width La largeur du texte à centrer, en colonnes
+}
+procedure enterCenteredArea(width: LongInt);
+
+{
     @abstract(Donne l'instant actuel en millisecondes)
     Le nombre est celui de GetTickCount64. Il ne sert qu'à mesurer des durées en faisant la différence de deux appels.
     @returns(Le nombre de millisecondes écoulées depuis le démarrage de Windows)
@@ -139,6 +146,7 @@ const
     BORDER_HEIGHT = 35; //< Nombre de lignes de l'écran, cadre compris 
     SCREEN_MARGIN_X = 4; //< Distance, en colonnes, entre les bords gauche et droit du terminal verrouillé et le cadre
     SCREEN_MARGIN_Y = 2; //< Distance, en lignes, entre les bords haut et bas du terminal verrouillé et le cadre
+    CONTENT_ROW = 18; //< Première ligne du contenu d'un écran, sous le titre
 
 implementation
 const 
@@ -169,6 +177,12 @@ procedure leaveArea();
 begin
     { resets the output to the whole frame }
     Window(SCREEN_MARGIN_X + 1, SCREEN_MARGIN_Y + 1, BORDER_WIDTH + SCREEN_MARGIN_X + 1, BORDER_HEIGHT + SCREEN_MARGIN_Y + 1);
+end;
+
+procedure enterCenteredArea(width: LongInt);
+begin
+    { starts at the column that centers a content of this width; the area stays open to the right and bottom of the content zone }
+    enterArea((BORDER_WIDTH - width) div 2 + 1, CONTENT_ROW, BORDER_WIDTH - 2, BORDER_HEIGHT - 2);
 end;
 
 function currentTick(): Int64;
