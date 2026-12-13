@@ -15,44 +15,44 @@ uses
 type
     { Le choix de l'utilisateur dans le menu de démarrage. }
     TStartChoice = (
-        IMPORT, //> Importer un profil existant.
-        REGISTER, //> Créer un nouveau profil.
-        QUIT_START, //> Quitter le programme.
-        NONE_START //> Aucun choix.
+        IMPORT, //< Importer un profil existant.
+        REGISTER, //< Créer un nouveau profil.
+        QUIT_START, //< Quitter le programme.
+        NONE_START //< Aucun choix.
     );
 
     { Le choix de l'utilisateur dans le menu principal. }    
     TMainMenuChoice = (
-        VIEW_PROFILE, //> Voir le profil et les statistiques.
-        VIEW_FOREST, //> Voir la forêt.
-        LOGOUT, //> Se déconnecter et revenir au menu de démarrage.
-        START, //> Démarrer une session de travail.
-        QUIT_MAINMENU, //> Quitter le programme.
-        NONE_MAINMENU //> Aucun choix.
+        VIEW_PROFILE, //< Voir le profil et les statistiques.
+        VIEW_FOREST, //< Voir la forêt.
+        LOGOUT, //< Se déconnecter et revenir au menu de démarrage.
+        START, //< Démarrer une session de travail.
+        QUIT_MAINMENU, //< Quitter le programme.
+        NONE_MAINMENU //< Aucun choix.
     );
 
     { Le choix de l'utilisateur après avoir sélectionné une espèce d'arbre }    
     TTreeChoice = (
-        CONFIRM_TREE, //> Utiliser cet arbre.
-        PREVIEW_TREE, //> Voir un aperçu de l'arbre entièrement poussé.
-        CANCEL_TREE, //> Revenir à la liste des espèces ou revenir à l'écran de session quand le temps de la pause est écoulé.
-        NONE_TREECHOICE //> Aucun choix.
+        CONFIRM_TREE, //< Utiliser cet arbre.
+        PREVIEW_TREE, //< Voir un aperçu de l'arbre entièrement poussé.
+        CANCEL_TREE, //< Revenir à la liste des espèces ou revenir à l'écran de session quand le temps de la pause est écoulé.
+        NONE_TREECHOICE //< Aucun choix.
     );
 
     { Une action de l'utilisateur sur l'écran de session }
     TSessionAction = (
-        TOGGLE_PAUSE, //> Mettre en pause ou reprendre le minuteur.
-        QUIT_SESSION, //> Quitter la session.
-        CHANGE_TREE, //> Changer d'arbre (uniquement pendant une pause).
-        SKIP_PHASE, //> Passer à la session suivante (uniquement pendant une pause). 
-        NONE_SESSIONACTION //> Aucune action.
+        TOGGLE_PAUSE, //< Mettre en pause ou reprendre le minuteur.
+        QUIT_SESSION, //< Quitter la session.
+        CHANGE_TREE, //< Changer d'arbre (uniquement pendant une pause).
+        SKIP_PHASE, //< Passer à la session suivante (uniquement pendant une pause). 
+        NONE_SESSIONACTION //< Aucune action.
     );
 
     { La réponse de l'utilisateur à la confirmation pour quitter la session. }    
     TQuitAnswer = (
-        QUIT_YES, //> Quitter. L'arbre en cours meurt. 
-        QUIT_NO, //> Continuer la session.
-        QUIT_PENDING //> Pas encore de réponse. 
+        QUIT_YES, //< Quitter. L'arbre en cours meurt. 
+        QUIT_NO, //< Continuer la session.
+        QUIT_PENDING //< Pas encore de réponse. 
     );
 
 { 
@@ -492,7 +492,7 @@ begin
     writeln('Attention ! ');
     writeWrapped('- Les espaces et les caracteres speciaux ne sont pas autorises dans le nom d''utilisateur.', 91);
     writeWrapped('- Le nom d''utilisateur doit etre unique et entre 1 et 15 caracteres.', 91);
-    writeWrapped('- Les caracteres speciaux, sauf le tiret et l''apostrophe, ne sont pas autorises dans le prenom.', 91);
+    writeWrapped('- Les accents et les caracteres speciaux, sauf le tiret et l''apostrophe, ne sont pas autorises dans le prenom.', 91);
 
     { enter username. if already exists or invalid, ask again. if esc then cancel and return empty string }
     repeat
@@ -895,7 +895,6 @@ const
     HEADING = 'Selectionnez un arbre a faire pousser :';
     HELP = '[<-][->] Defiler   [Entree] Choisir   [Echap] Retour';
     OPTION_WIDTH = length('[0]   Retour / Choisir un autre arbre');
-    HEADING_WIDTH = length(HEADING);
     HELP_WIDTH = length(HELP);
 var
     i, nbSpecies: LongInt;

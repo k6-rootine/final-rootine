@@ -8,7 +8,6 @@ interface
 uses UserData, TreeData, SysUtils;
 
 const
-    PATH_DATA = 'data/'; //< Chemin vers le dossier contenant les données.
     PATH_USER = 'data/users/'; //< Chemin vers le dossier contenant les fichiers de sauvegarde des profils.
     PATH_TREE = 'data/trees/'; //< Chemin vers le dossier contenant les fichiers de sauvegarde des arbres.
     FILE_EXT_USER = '.user'; //< Extension des fichiers de sauvegarde des profils.
@@ -23,8 +22,9 @@ const
 function userExists(username: string): Boolean;
 
 {   
-    @abstract(Enregistre un profil dans un fichier.
-    Crée/actualise @code(username.user) et remplace l'ancienne sauvegarde. Le pseudo doit être un nom de fichier valide, sans chemin.)
+    @abstract(Enregistre un profil dans un fichier.)
+    Crée ou actualise @code(username.user) et remplace l'ancienne sauvegarde. Le pseudo doit être un nom de fichier valide, sans chemin.
+    @param(user Le profil à sauvegarder.)
 }
 procedure saveUser(user: TUser);
 
