@@ -71,19 +71,8 @@ function waitKeyUntil(deadline: Int64; countdownRow: LongInt; var key: Char): Bo
 function waitKeyCodeUntil(deadline: Int64; countdownRow: LongInt; var key, code: Char): Boolean;
 
 {
-    @abstract(Lit un nombre entier compris dans un intervalle, avec une limite de temps éventuelle)
-    @param prompt Le message affiché devant la saisie
-    @param minValue La plus petite valeur acceptée
-    @param maxValue La plus grande valeur acceptée
-    @param deadline La fin de la saisie, en millisecondes, ou 0 s'il n'y a pas de limite de temps
-    @param countdownRow La ligne de la fenêtre courante où le temps restant est affiché
-    @param timedOut Vrai si la saisie s'est arrêtée parce que le temps est écoulé
-    @returns(Le nombre saisi. Si le temps est écoulé, la valeur renvoyée n'est pas significative)
-}
-function readIntegerUntil(prompt: String; minValue, maxValue: LongInt; deadline: Int64; countdownRow: LongInt; var timedOut: Boolean): LongInt;
-
-{
-    @abstract(Lit un nombre entier compris dans un intervalle, sans limite de temps)
+    @abstract(Lit un nombre entier compris dans un intervalle)
+    Le message d'erreur est écrit sur la ligne située sous la saisie, puis le nombre est redemandé jusqu'à ce qu'il soit valide.
     @param prompt Le message affiché devant la saisie
     @param minValue La plus petite valeur acceptée
     @param maxValue La plus grande valeur acceptée
@@ -92,7 +81,7 @@ function readIntegerUntil(prompt: String; minValue, maxValue: LongInt; deadline:
 function readInteger(prompt: String; minValue, maxValue: LongInt): LongInt;
 
 {
-    @abstract(Lit un texte touche par touche, pour pouvoir l'annuler avec la touche Échap)
+    @abstract(Lit un texte touche par touche, avec possibilité d'annuler avec la touche Échap)
     @param row La ligne de la fenêtre courante où le message et la saisie sont écrits
     @param prompt Le message affiché devant la saisie
     @param toLower Vrai pour convertir les lettres saisies en minuscules
@@ -453,14 +442,12 @@ begin
     end;
 end;
 
-function readIntegerUntil(prompt: String; minValue, maxValue: LongInt; deadline: Int64; countdownRow: LongInt; var timedOut: Boolean): LongInt;
+function readInteger(prompt: String; minValue, maxValue: LongInt): LongInt;
 var
     input: String;
     value, code, row: LongInt;
-    isValid, isEntered: Boolean;
-    key: Char;
+    isValid: Boolean;
 begin
-    timedOut := False;
     value := minValue;
     row := WhereY;
     repeat
@@ -468,62 +455,17 @@ begin
         GoToXY(1, row);
         clreol;
         write(prompt);
+        readln(input);
 
-        if deadline = 0 then
-        begin
-            { no time constraint. readln normally }
-            readln(input);
-            isEntered := True;
-        end
-        else
-        begin
-            input := '';
-            key := ' ';
-            repeat
-                { verify if the user presses a key }
-                isEntered := waitKeyUntil(deadline, countdownRow, key);
-                if isEntered then
-                begin
-                    if (key = KEY_BACKSPACE) and (length(input) > 0) then
-                    begin
-                        { backspace -> delete the previous character }
-                        delete(input, length(input), 1);
-                        write(KEY_BACKSPACE, ' ', KEY_BACKSPACE);
-                    end
-                    else if (key in ['0'..'9']) and (length(input) < 10) then { length input < 10 since LongInt max 10 digits }
-                    begin
-                        { prints out the corresponding number }
-                        input := input + key;
-                        write(key);
-                    end;
-                end;
-            until (not isEntered) or (key = KEY_ENTER);
-        end;
+        val(input, value, code);
+        isValid := (code = 0) and (value >= minValue) and (value <= maxValue);
 
-        if not isEntered then
-        begin
-            timedOut := True;
-            isValid := True;
-        end
-        else
-        begin
-            val(input, value, code);
-            isValid := (code = 0) and (value >= minValue) and (value <= maxValue);
-
-            GoToXY(1, row + 1);
-            clreol;
-            if not isValid then
-                write('Valeur invalide : entrez un entier entre ', minValue, ' et ', maxValue, '.');
-        end;
+        GoToXY(1, row + 1);
+        clreol;
+        if not isValid then
+            write('Valeur invalide : entrez un entier entre ', minValue, ' et ', maxValue, '.');
     until isValid;
-    readIntegerUntil := value;
-end;
-
-function readInteger(prompt: String; minValue, maxValue: LongInt): LongInt;
-var
-    timedOut: Boolean;
-begin
-    readInteger := readIntegerUntil(prompt, minValue, maxValue, 0, 1, timedOut);
+    readInteger := value;
 end;
 
 function readTextEsc(row: LongInt; prompt: String; toLower: Boolean; var text: String): Boolean;
