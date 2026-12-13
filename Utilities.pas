@@ -36,7 +36,6 @@ function isValidFirstname(firstname: String): Boolean;
 
 {
     @abstract(Calcule la phase de croissance d'un arbre selon le temps écoulé)
-    Les phases 1 à nbPhases - 1 se succèdent à intervalles réguliers (croissance linéaire) pendant la session, sauf pendant ses 5 dernières secondes. La dernière phase (nbPhases) n'est affichée que pendant ces 5 dernières secondes, jusqu'à la fin de la session.
     @param nbPhases Le nombre de phases de l'arbre
     @param elapsed Le temps écoulé de la session, en secondes
     @param duration La durée totale de la session, en secondes
@@ -310,7 +309,11 @@ end;
 
 function computeGrowthPhase(nbPhases, elapsed, duration: LongInt): LongInt;
 const 
-    LAST_PHASE_SECONDS = 5;
+    LAST_PHASE_SECONDS = 1;
+    GROWTH_RATE = 1.5; { the growth rate of the exponential function }
+var 
+    progress, growth: Real;
+    phase: LongInt;
 begin 
     if nbPhases <= 0 then
         computeGrowthPhase := 0
@@ -322,8 +325,18 @@ begin
         { the last phase is only shown during the last seconds of the session }
         computeGrowthPhase := nbPhases
     else
-        { the phases 1 to nbPhases - 1 grow linearly during the time before the last seconds }
-        computeGrowthPhase := 1 + (elapsed * (nbPhases - 1)) div (duration - LAST_PHASE_SECONDS);
+    begin
+        { old linear growth: the phases 1 to nbPhases - 1 grow linearly during the time before the last seconds }
+        {computeGrowthPhase := 1 + (elapsed * (nbPhases - 1)) div (duration - LAST_PHASE_SECONDS);}
+
+        { exponential growth }
+        progress := elapsed / (duration - LAST_PHASE_SECONDS);
+        growth := (exp(GROWTH_RATE * progress) - 1) / (exp(GROWTH_RATE) - 1);
+        phase := 1 + trunc(growth * (nbPhases - 1));
+        if phase > nbPhases - 1 then
+            phase := nbPhases - 1;
+        computeGrowthPhase := phase;
+    end;
 end;
 
 function deadlineIn(seconds: LongInt): Int64;

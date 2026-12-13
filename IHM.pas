@@ -827,7 +827,7 @@ begin
             isCancelled := not readDuration('Duree de pause longue', MAX_MINUTES, longBreakDuration);
         end;
         if not isCancelled then
-            isCancelled := not readIntEsc(11, 1, format('Sessions avant une pause longue (1-%d) : ', [MAX_NB_SESSIONS]), 1, MAX_NB_SESSIONS, nbSessionsBeforeLongBreak);
+            isCancelled := not readIntEsc(12, 1, format('Sessions avant une pause longue (1-%d) : ', [MAX_NB_SESSIONS]), 1, MAX_NB_SESSIONS, nbSessionsBeforeLongBreak);
 
         leaveArea();
 
