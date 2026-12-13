@@ -429,73 +429,27 @@ end;
 
 procedure displayLogin(var username: String);
 const
-    MSG_WIDTH = length('Veuillez entrer votre nom d''utilisateur : ');
+    MSG = 'Veuillez entrer votre nom d''utilisateur : ';
+    MSG_WIDTH = length(MSG);
+    HINT_Y = 4;
     HINT = 'Appuyez sur [Echap] pour revenir.';
 var
-    key, code: Char;
-    isDone, isCancelled: Boolean;
+    isCancelled: Boolean;
 begin
     isCancelled := False;
     enterArea((BORDER_WIDTH - MSG_WIDTH) div 3, CONTENT_ROW, BORDER_WIDTH - 2, BORDER_HEIGHT - 2);
 
-    { the hint is displayed while nothing is typed }
-    GoToXY(1, 4);
-    clreol;
+    { the hint stays displayed during the whole login }
+    GoToXY(1, HINT_Y);
     write(HINT);
 
-    { enter username. if doesn't exist, ask again. Esc cancels at any time. }
+    { enter username. if doesn't exist, ask again. if esc then cancel and return empty string }
     repeat
-        GoToXY(1, 1);
-        clreol;
-        write('Veuillez entrer votre nom d''utilisateur : ');
-
-        { read the username key by key, to react as soon as the first character is typed or deleted }
-        username := '';
-        isDone := False;
-        repeat
-            waitKeyCodeUntil(0, 1, key, code);
-
-            if key = KEY_ESC then
-            begin
-                username := '';
-                isCancelled := True;
-                isDone := True;
-            end
-            else if key = KEY_ENTER then
-                isDone := True
-            else if (key = KEY_BACKSPACE) and (length(username) > 0) then
-            begin
-                delete(username, length(username), 1);
-                write(KEY_BACKSPACE, ' ', KEY_BACKSPACE);
-
-                { the field is blank again: the hint reappears }
-                if username = '' then
-                begin
-                    GoToXY(1, 4);
-                    clreol;
-                    write(HINT);
-                    GoToXY(MSG_WIDTH + 1, 1);
-                end;
-            end
-            else if (key in ['a'..'z', 'A'..'Z', '0'..'9']) then
-            begin
-                username := username + lowercase(key);
-
-                { the first character removes the hint (or the previous error message) }
-                if length(username) = 1 then
-                begin
-                    GoToXY(1, 2);
-                    clreol;
-                    GoToXY(MSG_WIDTH + 1, 1);
-                end;
-                write(lowercase(key));
-            end;
-        until isDone;
-        username := lowercase(username);
-
-        { an empty username (Enter pressed on a blank field) doesn't exist either }
-        if not isCancelled and not userExists(username) then
+        if not readTextEsc(1, MSG, True, username) then
+            isCancelled := True
+        else if not userExists(username) then
         begin
+            { display error message if user doesn't exist }
             GoToXY(1, 2);
             clreol;
             writeln('Utilisateur inexistant. Veuillez reessayer.');
@@ -507,63 +461,77 @@ end;
 
 procedure displayRegister(var firstname, username, description: String);
 const
-    FORM_X = 15; 
-begin 
+    FORM_X = 15;
+    HINT_Y = 1;
+    HINT = 'Appuyez sur [Echap] pour revenir.';
+    QUESTION_1 = 'Veuillez entrer votre nom d''utilisateur : ';
+    QUESTION_2 = 'Veuillez entrer votre prenom : ';
+    QUESTION_3 = 'Veuillez entrer une description de votre profil : ';
+var
+    isCancelled: Boolean;
+begin
     { initialise variables }
+    isCancelled := False;
     firstname := '';
     username := '';
     description := '';
 
     enterArea(FORM_X, CONTENT_ROW, FORM_X + 90, BORDER_HEIGHT - 2);
 
-    { display instructions; 91 is the width of the window, so the lines are cut between words }
+    { the hint stays displayed above the form during the whole registration }
+    GoToXY(1, HINT_Y);
+    write(HINT);
+
+    { display instructions under the hint; 91 is the width of the window, so the lines are cut between words }
+    GoToXY(1, 3);
     writeln('Attention ! ');
     writeWrapped('- Les espaces et les caracteres speciaux ne sont pas autorises dans le nom d''utilisateur.', 91);
     writeWrapped('- Le nom d''utilisateur doit etre unique et entre 1 et 15 caracteres.', 91);
     writeWrapped('- Les caracteres speciaux, sauf le tiret et l''apostrophe, ne sont pas autorises dans le prenom.', 91);
 
-    { enter username. if already exists or invalid, ask again. an empty username cancels. }
+    { enter username. if already exists or invalid, ask again. if esc then cancel and return empty string }
     repeat
-        GoToXY(1, 7);
-        clreol;
-        write('Veuillez entrer votre nom d''utilisateur : ');
-        readln(username);
-        username := lowercase(username);
-
-        GoToXY(1, 7);
-        clreol;
-        writeln('Veuillez entrer votre nom d''utilisateur : ', username);
-
-        { remove the previous error message, then display the new one if needed }
-        GoToXY(1, 8);
-        clreol;
-        if (username <> '') and userExists(username) then
-            writeln('Nom d''utilisateur deja existant. Veuillez reessayer.')
-        else if (username <> '') and not isValidUsername(username) then
-            writeln('Nom d''utilisateur invalide. Veuillez reessayer.');
-    until (username = '') or ((not userExists(username)) and isValidUsername(username));
-
-    { firstname and desc are only asked if the registration was not cancelled }
-    if username <> '' then
-    begin
-        { enter first name, if invalid, ask again }
-        repeat
-            GoToXY(1, 9);
-            clreol;
-            write('Veuillez entrer votre prenom : ');
-            readln(firstname);
-
-            { remove the previous error message, then display the new one if needed }
+        if not readTextEsc(9, QUESTION_1, True, username) then
+            isCancelled := True
+        else
+        begin
+            { display error messages. }
             GoToXY(1, 10);
             clreol;
-            if not isValidName(firstname) then
-                writeln('Prenom invalide. Veuillez reessayer.');
-        until isValidName(firstname);
+            if userExists(username) then
+                writeln('Nom d''utilisateur deja existant. Veuillez reessayer.')
+            else 
+            if not isValidUsername(username) then
+                writeln('Nom d''utilisateur invalide. Veuillez reessayer.');
+        end;
+    until isCancelled or ((not userExists(username)) and isValidUsername(username));
 
-        GoToXY(1, 11);
-        clreol;
-        write('Veuillez entrer une description de votre profil : ');
-        readln(description);
+    { enter first name, if invalid, ask again }
+    if not isCancelled then
+        repeat
+            if not readTextEsc(11, QUESTION_2, False, firstname) then
+                isCancelled := True
+            else
+            begin
+                { remove the previous error message, then display the new one if needed }
+                GoToXY(1, 12);
+                clreol;
+                if not isValidName(firstname) then
+                    writeln('Prenom invalide. Veuillez reessayer.');
+            end;
+        until isCancelled or isValidName(firstname);
+
+    { enter description }
+    if not isCancelled then
+        if not readTextEsc(13, QUESTION_3, False, description) then
+            isCancelled := True;
+
+    { a cancelled registration returns empty values }
+    if isCancelled then
+    begin
+        firstname := '';
+        username := '';
+        description := '';
     end;
 
     leaveArea();
