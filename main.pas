@@ -147,7 +147,7 @@ var
     treeAction: TTreeChoice;
 begin
     { applies an action of the user during the session. 
-    when the action is finished, the sessionAction resets to none }
+        when the action is finished, the sessionAction resets to none }
 
     if sessionAction = TOGGLE_PAUSE then
     begin
