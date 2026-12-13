@@ -28,7 +28,7 @@ procedure displayClockNumber(number: LongInt);
 function isValidUsername(username: String): Boolean;
 
 {
-    @abstract(Vérifie qu'un prénom est valide)
+    @abstract(Vérifie qu'un prénom est valide)   
     @param fullname Le prénom à vérifier
     @returns(Vrai si le prénom est valide)
 }
@@ -359,37 +359,10 @@ end;
 
 function waitKeyUntil(deadline: Int64; countdownRow: LongInt; var key: Char): Boolean;
 var
-    lastShown: LongInt;
+    code: Char;
 begin
-    waitKeyUntil := True;
-
-    if deadline = 0 then
-        { no time constraint, just read }
-        key := readkey
-    else
-    begin
-        lastShown := secondsLeft(deadline); { time currently displayed in countdown }
-        renderBreakCountdown(deadline, countdownRow);
-
-        while (not keypressed) and (currentTick() < deadline) do
-        begin
-            if secondsLeft(deadline) <> lastShown then
-            begin
-                lastShown := secondsLeft(deadline);
-                renderBreakCountdown(deadline, countdownRow);
-            end;
-            delay(20);
-        end;
-
-        if keypressed then
-        begin
-            key := readkey;
-            if key = KEY_SPECIAL then
-                readkey; { special keys send a second code that must be skipped }
-        end
-        else
-            waitKeyUntil := False;
-    end;
+    { same as waitKeyCodeUntil, but the second code of a special key is not needed, so it is ignored }
+    waitKeyUntil := waitKeyCodeUntil(deadline, countdownRow, key, code);
 end;
 
 function waitKeyCodeUntil(deadline: Int64; countdownRow: LongInt; var key, code: Char): Boolean;

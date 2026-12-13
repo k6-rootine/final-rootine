@@ -639,7 +639,7 @@ begin
 
     enterCenteredArea(MSG_WIDTH);
     GoToXY(1, 16);
-    write('Appuyez sur une touche pour revenir...');
+    write('Appuyez sur une touche pour revenir.');
 
     leaveArea();
 end; 
