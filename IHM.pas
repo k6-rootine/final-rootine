@@ -662,7 +662,7 @@ const
     ROWS_PER_COLUMN = 8; { divides the list into multiple columns }
     COLUMN_WIDTH = 30;
     MSG_1_WIDTH = length('Terminez une session de concentration pour faire pousser votre premier arbre.'); 
-    MSG_2_WIDTH = length('Appuyez sur une touche pour revenir...');
+    MSG_2_WIDTH = length('Appuyez sur une touche pour revenir.');
     RETURN_HINT_Y = 1;
     FIRST_ROW = 3; { first row of the list, under the hint }
 var
@@ -686,7 +686,7 @@ begin
 
         enterCenteredArea(MSG_2_WIDTH);
         GoToXY(1, 3);
-        write('Appuyez sur une touche pour revenir...');
+        write('Appuyez sur une touche pour revenir.');
         leaveArea();
         readkey;
         idx := 0;
@@ -737,7 +737,7 @@ begin
     writeWrapped(getTreeDescription(tree), BORDER_WIDTH - 4 - (BORDER_TREE_VERTICAL + 3) + 1);
     writeln;
     writeln;
-    writeln('Appuyez sur une touche pour revenir');
+    writeln('Appuyez sur une touche pour revenir.');
     timedOut := not waitKeyUntil(deadline, BORDER_HEIGHT - 6, key);
 
     leaveArea();

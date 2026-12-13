@@ -245,7 +245,7 @@ var
     quitAnswer: TQuitAnswer;
     isEnded, needsRedraw, isConfirmingQuit: Boolean;
     lastTick: Int64;
-    elapsedSeconds, displayedPhase: LongInt;
+    elapsedSeconds, displayedPhase, currentTreePhase: LongInt;
 begin
     { initialise variables }
     nextTree := tree; {the tree of the next focus session, can be changed by user during a break }
@@ -325,9 +325,11 @@ begin
             begin
                 { the clock is drawn first, then the tree if its growth phase changed }
                 renderClockArea(getRemainingTime(timer));
-                if getDisplayedTreePhase(tree, cycle, timer) <> displayedPhase then
+                currentTreePhase := getDisplayedTreePhase(tree, cycle, timer);
+                
+                if currentTreePhase <> displayedPhase then
                 begin
-                    displayedPhase := getDisplayedTreePhase(tree, cycle, timer);
+                    displayedPhase := currentTreePhase;
                     renderTreeArea(tree, displayedPhase);
                 end;
             end;
