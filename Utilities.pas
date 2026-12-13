@@ -103,6 +103,16 @@ function readInteger(prompt: String; minValue, maxValue: LongInt): LongInt;
 function readIntegerAt(prompt: String; minValue, maxValue, column: LongInt): LongInt;
 
 {
+    @abstract(Lit un texte touche par touche, pour pouvoir l'annuler avec la touche Échap)
+    @param row La ligne de la fenêtre courante où le message et la saisie sont écrits
+    @param prompt Le message affiché devant la saisie
+    @param toLower Vrai pour convertir les lettres saisies en minuscules
+    @param text Le texte saisi, ou une chaîne vide si l'utilisateur a annulé
+    @returns(Faux si l'utilisateur a appuyé sur Échap. Vrai si la saisie a été validée avec Entrée)
+}
+function readTextEsc(row: LongInt; prompt: String; toLower: Boolean; var text: String): Boolean;
+
+{
     @abstract(Restreint l'affichage à une zone rectangulaire du cadre)
     @param x1 La colonne du coin supérieur gauche de la zone
     @param y1 La ligne du coin supérieur gauche de la zone
@@ -527,6 +537,40 @@ begin
             write('Valeur invalide : entrez un entier entre ', minValue, ' et ', maxValue, '.');
     until isValid;
     readIntegerAt := value;
+end;
+
+function readTextEsc(row: LongInt; prompt: String; toLower: Boolean; var text: String): Boolean;
+var
+    key, code: Char;
+begin
+    { write the question }
+    GoToXY(1, row);
+    clreol;
+    write(prompt);
+    text := '';
+
+    repeat
+        waitKeyCodeUntil(0, 1, key, code);
+
+        { the user deletes the last character }
+        if (key = KEY_BACKSPACE) and (length(text) > 0) then
+        begin
+            delete(text, length(text), 1);
+            write(KEY_BACKSPACE, ' ', KEY_BACKSPACE);
+        end
+        else if key >= ' ' then { the user types a printable character }
+        begin
+            if toLower then
+                key := lowercase(key);
+            text := text + key;
+            write(key);
+        end;
+    until (key = KEY_ESC) or (key = KEY_ENTER);
+
+    { the user cancels the input with ESC, so we return an empty string }
+    if key = KEY_ESC then
+        text := '';
+    readTextEsc := key <> KEY_ESC;
 end;
 
 procedure writeWrapped(text: String; width: LongInt);
