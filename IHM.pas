@@ -540,7 +540,7 @@ const
     GAP_WIDTH = 6; { width of the gap between the box and the statistics area }
     BOX_X = (BORDER_WIDTH - 2 - BOX_WIDTH - STATS_WIDTH - GAP_WIDTH) div 2 + 2; { starting column of the box }
     STATS_X = BOX_X + BOX_WIDTH + GAP_WIDTH; { starting column of the statistics area }
-    MSG_WIDTH = length('Appuyez sur une touche pour revenir...'); { width of the message at the bottom }
+    MSG_WIDTH = length('Appuyez sur une touche pour revenir.'); { width of the message at the bottom }
 var
     i, totalTrees: LongInt;
     joinDate: TDate;
@@ -646,10 +646,12 @@ end;
 
 procedure displayForestOverview(forest: TForest; var idx: LongInt);
 const
-    ROWS_PER_COLUMN = 7; { divides the list into multiple columns }
+    ROWS_PER_COLUMN = 8; { divides the list into multiple columns }
     COLUMN_WIDTH = 30;
     MSG_1_WIDTH = length('Terminez une session de concentration pour faire pousser votre premier arbre.'); 
     MSG_2_WIDTH = length('Appuyez sur une touche pour revenir...');
+    RETURN_HINT_Y = 1;
+    FIRST_ROW = 3; { first row of the list, under the hint }
 var
     i, nbSpecies, nbColumns: LongInt;
     heading: String;
@@ -678,23 +680,25 @@ begin
     end
     else
     begin
-        { species are listed in columns of ROWS_PER_COLUMN entries, with their tree count
-            the list is centered according to its number of columns }
+        { species are listed in columns of ROWS_PER_COLUMN entries, with their tree count. the list is centered according to its number of columns }
         nbColumns := (nbSpecies - 1) div ROWS_PER_COLUMN + 1;
         enterCenteredArea(nbColumns * COLUMN_WIDTH);
+
+        GoToXY(1, RETURN_HINT_Y);
+        write(RETURN_HINT);
 
         for i := 1 to nbSpecies do
         begin
             { formula to calculate position to print items in this layout }
-            GoToXY(1 + ((i - 1) div ROWS_PER_COLUMN) * COLUMN_WIDTH, 1 + ((i - 1) mod ROWS_PER_COLUMN)); 
+            GoToXY(1 + ((i - 1) div ROWS_PER_COLUMN) * COLUMN_WIDTH, FIRST_ROW + ((i - 1) mod ROWS_PER_COLUMN)); 
 
             { %-6s: pads the number into 6 characters }
             write(format('%-6s%s (x%d)', ['[' + inttostr(i) + ']', getForestSpeciesName(forest, i), getNbTreesGrown(forest, i)]));
         end;
-        GoToXY(1, ROWS_PER_COLUMN + 2);
-        write('[0]   Retour');
-        GoToXY(1, ROWS_PER_COLUMN + 4);
-        idx := readInteger('Votre choix : ', 0, nbSpecies);
+
+        { Esc goes back: idx = 0 }
+        if not readIntEsc(FIRST_ROW + ROWS_PER_COLUMN + 1, 1, 'Votre choix : ', 1, nbSpecies, idx) then
+            idx := 0;
 
         leaveArea();
     end;
