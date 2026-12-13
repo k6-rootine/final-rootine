@@ -71,7 +71,7 @@ procedure displayMainMenu(var choice: TMainMenuChoice; user: TUser);
 {
     @abstract(Demande le nom d'utilisateur pour importer le profil)
     Le nom saisi est converti automatiquement en minuscules. 
-    Si le profil n'existe pas, un message d'erreur s'affiche et le nom est redemandé, jusqu'à ce qu'il existe ou qu'une entrée vide soit validée.
+    Si le profil n'existe pas, un message d'erreur s'affiche et le nom est redemandé, jusqu'à ce qu'il existe.
     @param username Le nom d'utilisateur d'un profil existant, ou une chaîne vide si l'utilisateur a annulé
 }
 procedure displayLogin(var username: String);
@@ -245,10 +245,6 @@ const
     LOGO_WIDTH = 77; //< Largeur du logo Rootine
     HEADING_ROW = 16; //< Ligne du titre centré, sous le logo
     DEFAULT_COLOR = crt.White; //< Couleur par défaut du programme 
-    LEFT_ARROW = #77; //< Code de la touche flèche gauche
-    RIGHT_ARROW = #75; //< Code de la touche flèche droite
-    KEY_ENTER = #13; //< Code de la touche Entrée
-    KEY_ESC = #27; //< Code de la touche Échap
 
 implementation
 
@@ -434,24 +430,77 @@ end;
 procedure displayLogin(var username: String);
 const
     MSG_WIDTH = length('Veuillez entrer votre nom d''utilisateur : ');
-begin 
+    HINT = 'Appuyez sur [Echap] pour revenir.';
+var
+    key, code: Char;
+    isDone, isCancelled: Boolean;
+begin
+    isCancelled := False;
     enterArea((BORDER_WIDTH - MSG_WIDTH) div 3, CONTENT_ROW, BORDER_WIDTH - 2, BORDER_HEIGHT - 2);
 
-    { enter username. if doesn't exist, ask again. }
+    { the hint is displayed while nothing is typed }
+    GoToXY(1, 4);
+    clreol;
+    write(HINT);
+
+    { enter username. if doesn't exist, ask again. Esc cancels at any time. }
     repeat
         GoToXY(1, 1);
         clreol;
         write('Veuillez entrer votre nom d''utilisateur : ');
-        readln(username);
+
+        { read the username key by key, to react as soon as the first character is typed or deleted }
+        username := '';
+        isDone := False;
+        repeat
+            waitKeyCodeUntil(0, 1, key, code);
+
+            if key = KEY_ESC then
+            begin
+                username := '';
+                isCancelled := True;
+                isDone := True;
+            end
+            else if key = KEY_ENTER then
+                isDone := True
+            else if (key = KEY_BACKSPACE) and (length(username) > 0) then
+            begin
+                delete(username, length(username), 1);
+                write(KEY_BACKSPACE, ' ', KEY_BACKSPACE);
+
+                { the field is blank again: the hint reappears }
+                if username = '' then
+                begin
+                    GoToXY(1, 4);
+                    clreol;
+                    write(HINT);
+                    GoToXY(MSG_WIDTH + 1, 1);
+                end;
+            end
+            else if (key in ['a'..'z', 'A'..'Z', '0'..'9']) then
+            begin
+                username := username + lowercase(key);
+
+                { the first character removes the hint (or the previous error message) }
+                if length(username) = 1 then
+                begin
+                    GoToXY(1, 2);
+                    clreol;
+                    GoToXY(MSG_WIDTH + 1, 1);
+                end;
+                write(lowercase(key));
+            end;
+        until isDone;
         username := lowercase(username);
 
-        if not userExists(username) and (username <> '') then
+        { an empty username (Enter pressed on a blank field) doesn't exist either }
+        if not isCancelled and not userExists(username) then
         begin
             GoToXY(1, 2);
             clreol;
             writeln('Utilisateur inexistant. Veuillez reessayer.');
         end;
-    until userExists(username) or (username = '');
+    until isCancelled or userExists(username);
 
     leaveArea();
 end;
@@ -938,9 +987,9 @@ begin
             timedOut := True { time is up }
         else if key = KEY_SPECIAL then
         begin
-            if code = RIGHT_ARROW then
+            if code = KEY_RIGHT_ARROW then
                 i := (i + 1) mod nbSpecies
-            else if code = LEFT_ARROW then
+            else if code = KEY_LEFT_ARROW then
                 i := (i - 1 + nbSpecies) mod nbSpecies;
         end
         else if key = KEY_ENTER then

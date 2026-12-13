@@ -141,6 +141,9 @@ const
     KEY_SPECIAL = #0; //< Premier code d'une touche spéciale (flèches, F1...), suivi d'un second code 
     KEY_BACKSPACE = #8; //< Touche Retour arrière 
     KEY_ENTER = #13; //< Touche Entrée 
+    KEY_LEFT_ARROW = #77; //< Touche flèche gauche
+    KEY_RIGHT_ARROW = #75; //< Touche flèche droite
+    KEY_ESC = #27; //< Touche Échap
     BORDER_WIDTH = 121; //< Nombre de colonnes de l'écran, cadre compris 
     BORDER_HEIGHT = 35; //< Nombre de lignes de l'écran, cadre compris 
     SCREEN_MARGIN_X = 4; //< Distance, en colonnes, entre les bords gauche et droit du terminal verrouillé et le cadre
