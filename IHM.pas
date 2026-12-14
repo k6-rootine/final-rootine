@@ -438,11 +438,14 @@ var
 begin
     isCancelled := False;
     isUserExists := False;
-    enterArea((BORDER_WIDTH - MSG_WIDTH) div 3, CONTENT_ROW, BORDER_WIDTH - 2, BORDER_HEIGHT - 2);
-
+    
     { the hint stays displayed during the whole login }
+    enterCenteredArea(length(RETURN_HINT));
     GoToXY(1, RETURN_HINT_Y);
     write(RETURN_HINT);
+    leaveArea();
+
+    enterArea((BORDER_WIDTH - MSG_WIDTH) div 3, CONTENT_ROW, BORDER_WIDTH - 2, BORDER_HEIGHT - 2);
 
     { enter username. if doesn't exist, ask again. if esc then cancel and return empty string }
     repeat
