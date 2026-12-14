@@ -247,7 +247,7 @@ const
     LOGO_WIDTH = 77; // Largeur du logo Rootine
     HEADING_ROW = 16; // Ligne du titre centré, sous le logo
     DEFAULT_COLOR = crt.White; // Couleur par défaut du programme
-    RETURN_HINT = 'Appuyez sur [Echap] pour revenir.'; // hint displayed on the screens where Esc goes back
+    RETURN_HINT = 'Appuyez sur [Echap] pour revenir...'; // hint displayed on the screens where Esc goes back
 
 function phaseLabel(phase: TPhaseSession): String;
 begin
@@ -556,7 +556,7 @@ const
     GAP_WIDTH = 6; { width of the gap between the box and the statistics area }
     BOX_X = (BORDER_WIDTH - 2 - BOX_WIDTH - STATS_WIDTH - GAP_WIDTH) div 2 + 2; { starting column of the box }
     STATS_X = BOX_X + BOX_WIDTH + GAP_WIDTH; { starting column of the statistics area }
-    MSG_WIDTH = length('Appuyez sur une touche pour revenir.'); { width of the message at the bottom }
+    MSG_WIDTH = length('Appuyez sur une touche pour revenir...'); { width of the message at the bottom }
 var
     i, totalTrees: LongInt;
     joinDate: TDate;
@@ -655,7 +655,7 @@ begin
 
     enterCenteredArea(MSG_WIDTH);
     GoToXY(1, 16);
-    write('Appuyez sur une touche pour revenir.');
+    write('Appuyez sur une touche pour revenir...');
 
     leaveArea();
 end; 
@@ -665,7 +665,7 @@ const
     ROWS_PER_COLUMN = 8; { divides the list into multiple columns }
     COLUMN_WIDTH = 30;
     MSG_1_WIDTH = length('Terminez une session de concentration pour faire pousser votre premier arbre.'); 
-    MSG_2_WIDTH = length('Appuyez sur une touche pour revenir.');
+    MSG_2_WIDTH = length('Appuyez sur une touche pour revenir...');
     RETURN_HINT_Y = 1;
     FIRST_ROW = 3; { first row of the list, under the hint }
 var
@@ -689,7 +689,7 @@ begin
 
         enterCenteredArea(MSG_2_WIDTH);
         GoToXY(1, 3);
-        write('Appuyez sur une touche pour revenir.');
+        write('Appuyez sur une touche pour revenir...');
         leaveArea();
         readkey;
         idx := 0;
@@ -740,7 +740,7 @@ begin
     writeWrapped(getTreeDescription(tree), BORDER_WIDTH - 4 - (BORDER_TREE_VERTICAL + 3) + 1);
     writeln;
     writeln;
-    writeln('Appuyez sur une touche pour revenir.');
+    writeln('Appuyez sur une touche pour revenir...');
     timedOut := not waitKeyUntil(deadline, BORDER_HEIGHT - 6, key);
 
     leaveArea();
@@ -1054,13 +1054,13 @@ begin
 
     if sessionPhase = FOCUS then
     begin 
-        writeln('[1] Pause/Resume');
+        writeln('[1] Pause/Reprendre');
         writeln;
         writeln('[0] Quitter la session');
     end
     else
     begin 
-        writeln('[1] Pause/Resume');
+        writeln('[1] Pause/Reprendre');
         writeln;
         writeln('[2] Passer a la prochaine session');
         writeln;
